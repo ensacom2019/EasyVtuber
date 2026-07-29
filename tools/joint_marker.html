@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chisa Joint Marker</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --line: #d4d9df;
+      --text: #17202a;
+      --muted: #647184;
+      --blue: #006dff;
+      --blue-soft: rgba(0, 109, 255, .14);
+      --orange: #ff8a00;
+      --danger: #ba1a1a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: minmax(320px, 1fr) 360px;
+      gap: 16px;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .stage {
+      display: grid;
+      min-height: calc(100vh - 32px);
+      place-items: center;
+      overflow: auto;
+      background: #e9edf2;
+      border: 1px solid var(--line);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: min(100%, 780px);
+      min-width: 320px;
+      aspect-ratio: 1024 / 1536;
+      background: white;
+      box-shadow: 0 14px 44px rgba(16, 24, 40, .18);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 12px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      min-width: 0;
+    }
+
+    .row + .row {
+      margin-top: 8px;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    button.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: white;
+    }
+
+    button.danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    input[type="file"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      padding: 8px;
+      background: #fff;
+    }
+
+    .joint-list {
+      display: grid;
+      gap: 6px;
+      max-height: 320px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .joint {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      border: 1px solid var(--line);
+      padding: 8px;
+      background: #fff;
+    }
+
+    .joint.active {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .joint-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .coords {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      padding: 10px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre;
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .status {
+      min-height: 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status.ok {
+      color: #087443;
+    }
+
+    .status.warn {
+      color: #9a4f00;
+    }
+
+    @media (max-width: 960px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .stage {
+        min-height: 70vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="stage">
+      <div class="canvas-wrap">
+        <canvas id="canvas" width="1024" height="1536"></canvas>
+      </div>
+    </section>
+
+    <aside>
+      <section class="panel">
+        <h1>Chisa Joint Marker</h1>
+        <p class="hint">Click the image to place the selected joint. Drag an existing point to adjust it. Coordinates export in original image pixels.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Image</h2>
+        <input id="fileInput" type="file" accept="image/*">
+        <div class="row">
+          <button id="resetImage">Reload Default</button>
+          <button id="fitToggle">Toggle Fit</button>
+        </div>
+        <div id="imageStatus" class="status"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Joints</h2>
+        <div id="jointList" class="joint-list"></div>
+        <div class="row">
+          <button id="prevJoint">Prev</button>
+          <button id="nextJoint" class="primary">Next</button>
+          <button id="clearJoint" class="danger">Clear</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>JSON</h2>
+        <div class="row">
+          <button id="copyJson" class="primary">Copy JSON</button>
+          <button id="downloadJson">Download</button>
+          <button id="importJson">Import</button>
+        </div>
+        <div id="saveStatus" class="status"></div>
+        <textarea id="jsonOut" spellcheck="false"></textarea>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    const defaultImagePath = "../workspace/source_character/chisa/chisa_a_pose_source.png";
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const jointList = document.getElementById("jointList");
+    const jsonOut = document.getElementById("jsonOut");
+    const imageStatus = document.getElementById("imageStatus");
+    const saveStatus = document.getElementById("saveStatus");
+    const saveEndpoint = `${location.origin}/api/save-joint-sample`;
+
+    const joints = [
+      "neck",
+      "shoulder_left",
+      "shoulder_right",
+      "elbow_left",
+      "elbow_right",
+      "wrist_left",
+      "wrist_right",
+      "hip_left",
+      "hip_right",
+      "knee_left",
+      "knee_right",
+      "ankle_left",
+      "ankle_right"
+    ];
+
+    const jointLabels = {
+      neck: "neck",
+      shoulder_left: "char L shoulder (viewer right)",
+      shoulder_right: "char R shoulder (viewer left)",
+      elbow_left: "char L elbow (viewer right)",
+      elbow_right: "char R elbow (viewer left)",
+      wrist_left: "char L wrist (viewer right)",
+      wrist_right: "char R wrist (viewer left)",
+      hip_left: "char L hip (viewer right)",
+      hip_right: "char R hip (viewer left)",
+      knee_left: "char L knee (viewer right)",
+      knee_right: "char R knee (viewer left)",
+      ankle_left: "char L ankle (viewer right)",
+      ankle_right: "char R ankle (viewer left)"
+    };
+
+    const state = {
+      img: new Image(),
+      imagePath: defaultImagePath,
+      naturalWidth: 1024,
+      naturalHeight: 1536,
+      active: 0,
+      points: {},
+      dragging: null,
+      fitMode: true,
+      imageFileName: "chisa_a_pose_source.png",
+      imageDataUrl: null
+    };
+
+    state.img.onload = () => {
+      state.naturalWidth = state.img.naturalWidth;
+      state.naturalHeight = state.img.naturalHeight;
+      canvas.width = state.naturalWidth;
+      canvas.height = state.naturalHeight;
+      imageStatus.textContent = `${state.naturalWidth} x ${state.naturalHeight}`;
+      render();
+      updateJson();
+    };
+
+    state.img.onerror = () => {
+      imageStatus.textContent = "Default image failed. Use the file picker.";
+      renderBlank();
+    };
+
+    function loadDefault() {
+      state.imagePath = defaultImagePath;
+      state.img.src = `${defaultImagePath}?t=${Date.now()}`;
+    }
+
+    function renderBlank() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (state.img.complete && state.img.naturalWidth) {
+        ctx.drawImage(state.img, 0, 0, canvas.width, canvas.height);
+      }
+      drawPoints();
+      renderJointList();
+    }
+
+    function drawPoints() {
+      for (const [index, name] of joints.entries()) {
+        const p = state.points[name];
+        if (!p) continue;
+        const active = index === state.active;
+        ctx.save();
+        ctx.lineWidth = active ? 7 : 5;
+        ctx.strokeStyle = active ? "#ff8a00" : "#006dff";
+        ctx.fillStyle = active ? "rgba(255,138,0,.18)" : "rgba(0,109,255,.16)";
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], active ? 20 : 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = active ? "#ff8a00" : "#006dff";
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = "18px Segoe UI, Arial";
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "rgba(255,255,255,.92)";
+        ctx.fillStyle = active ? "#9a4f00" : "#004eb8";
+        const label = `${index + 1}. ${jointLabels[name] || name}`;
+        const labelX = p[0] > canvas.width * .72 ? p[0] - 170 : p[0] + 22;
+        const labelY = p[1] - 12;
+        ctx.strokeText(label, labelX, labelY);
+        ctx.fillText(label, labelX, labelY);
+        ctx.restore();
+      }
+    }
+
+    function renderJointList() {
+      jointList.innerHTML = "";
+      joints.forEach((name, index) => {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = `joint${index === state.active ? " active" : ""}`;
+        row.addEventListener("click", () => {
+          state.active = index;
+          render();
+        });
+
+        const left = document.createElement("div");
+        const title = document.createElement("div");
+        title.className = "joint-name";
+        title.textContent = jointLabels[name] || name;
+        const coords = document.createElement("div");
+        coords.className = "coords";
+        coords.textContent = state.points[name] ? `[${state.points[name][0]}, ${state.points[name][1]}]` : "not set";
+        left.append(title, coords);
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = index + 1;
+        row.append(left, badge);
+        jointList.append(row);
+      });
+    }
+
+    function canvasPoint(event) {
+      const rect = canvas.getBoundingClientRect();
+      const x = Math.round((event.clientX - rect.left) * canvas.width / rect.width);
+      const y = Math.round((event.clientY - rect.top) * canvas.height / rect.height);
+      return [
+        Math.max(0, Math.min(canvas.width, x)),
+        Math.max(0, Math.min(canvas.height, y))
+      ];
+    }
+
+    function nearestPoint(point) {
+      let best = null;
+      let bestDistance = Infinity;
+      for (const name of joints) {
+        const p = state.points[name];
+        if (!p) continue;
+        const distance = Math.hypot(point[0] - p[0], point[1] - p[1]);
+        if (distance < bestDistance) {
+          best = name;
+          bestDistance = distance;
+        }
+      }
+      return bestDistance <= 28 ? best : null;
+    }
+
+    canvas.addEventListener("pointerdown", (event) => {
+      const p = canvasPoint(event);
+      const near = nearestPoint(p);
+      if (near) {
+        state.dragging = near;
+        state.active = joints.indexOf(near);
+      } else {
+        const name = joints[state.active];
+        state.points[name] = p;
+        state.dragging = name;
+      }
+      canvas.setPointerCapture(event.pointerId);
+      render();
+      updateJson();
+    });
+
+    canvas.addEventListener("pointermove", (event) => {
+      if (!state.dragging) return;
+      state.points[state.dragging] = canvasPoint(event);
+      render();
+      updateJson();
+    });
+
+    canvas.addEventListener("pointerup", (event) => {
+      state.dragging = null;
+      canvas.releasePointerCapture(event.pointerId);
+      updateJson();
+    });
+
+    function updateJson() {
+      const payload = {
+        version: "chisa_user_joint_coordinates_v1",
+        character_id: "chisa",
+        sample_id: makeSampleId(),
+        source: "workspace/source_character/chisa/chisa_a_pose_source.png",
+        image_size: [canvas.width, canvas.height],
+        coordinate_basis: "character_left_right",
+        left_right_note: "left/right are character-relative; character left appears on viewer right in this front-facing image.",
+        points: state.points,
+        visibility: Object.fromEntries(Object.keys(state.points).map((name) => [name, "user_marked"])),
+        image: {
+          filename: state.imageFileName,
+          data_url: state.imageDataUrl
+        }
+      };
+      jsonOut.value = JSON.stringify(payload, null, 2);
+    }
+
+    function makeSampleId() {
+      const now = new Date();
+      const pad = (value) => String(value).padStart(2, "0");
+      return [
+        "chisa",
+        now.getFullYear(),
+        pad(now.getMonth() + 1),
+        pad(now.getDate()),
+        pad(now.getHours()),
+        pad(now.getMinutes()),
+        pad(now.getSeconds())
+      ].join("_");
+    }
+
+    async function saveToDataset(payload) {
+      if (!location.protocol.startsWith("http")) {
+        return { ok: false, skipped: true, reason: "Open via dataset_server.py to auto-save locally." };
+      }
+      const response = await fetch(saveEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) {
+        throw new Error(result.error || "Dataset save failed.");
+      }
+      return result;
+    }
+
+    document.getElementById("prevJoint").addEventListener("click", () => {
+      state.active = (state.active - 1 + joints.length) % joints.length;
+      render();
+    });
+
+    document.getElementById("nextJoint").addEventListener("click", () => {
+      state.active = (state.active + 1) % joints.length;
+      render();
+    });
+
+    document.getElementById("clearJoint").addEventListener("click", () => {
+      delete state.points[joints[state.active]];
+      render();
+      updateJson();
+    });
+
+    document.getElementById("resetImage").addEventListener("click", loadDefault);
+
+    document.getElementById("fitToggle").addEventListener("click", () => {
+      state.fitMode = !state.fitMode;
+      document.querySelector(".canvas-wrap").style.width = state.fitMode ? "min(100%, 780px)" : `${canvas.width}px`;
+    });
+
+    document.getElementById("fileInput").addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      state.imagePath = file.name;
+      state.imageFileName = file.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.imageDataUrl = reader.result;
+        state.img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("copyJson").addEventListener("click", async () => {
+      updateJson();
+      await navigator.clipboard.writeText(jsonOut.value);
+    });
+
+    document.getElementById("downloadJson").addEventListener("click", async () => {
+      updateJson();
+      const payload = JSON.parse(jsonOut.value);
+      saveStatus.className = "status";
+      saveStatus.textContent = "Saving dataset sample...";
+      try {
+        const result = await saveToDataset(payload);
+        if (result.skipped) {
+          saveStatus.className = "status warn";
+          saveStatus.textContent = result.reason;
+        } else {
+          saveStatus.className = "status ok";
+          saveStatus.textContent = `Saved: ${result.annotation}`;
+        }
+      } catch (error) {
+        saveStatus.className = "status warn";
+        saveStatus.textContent = `Dataset save failed, downloading only: ${error.message}`;
+      }
+      const blob = new Blob([jsonOut.value], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${payload.sample_id || "chisa_user_joint_coordinates"}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById("importJson").addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(jsonOut.value);
+        state.points = parsed.points || {};
+        render();
+        updateJson();
+      } catch (error) {
+        alert("Invalid JSON");
+      }
+    });
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+        state.active = (state.active + 1) % joints.length;
+        render();
+      }
+      if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+        state.active = (state.active - 1 + joints.length) % joints.length;
+        render();
+      }
+      if (event.key === "Delete" || event.key === "Backspace") {
+        delete state.points[joints[state.active]];
+        render();
+        updateJson();
+      }
+    });
+
+    loadDefault();
+  </script>
+</body>
+</html>

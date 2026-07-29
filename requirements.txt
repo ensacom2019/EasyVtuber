@@ -1,0 +1,7 @@
+numpy
+Pillow
+opencv-python
+scipy
+scikit-image
+psd-tools
+anime-face-detector

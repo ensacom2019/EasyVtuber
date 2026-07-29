@@ -1,0 +1,30 @@
+# Private source and generated character resources
+/workspace/
+/outputs/
+/references/
+/datasets/
+/project_status.json
+
+# Local runtimes and caches
+/.tools/
+/.venv*/
+**/__pycache__/
+*.py[cod]
+
+# Binary artwork and generated media
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.psd
+*.psb
+*.zip
+*.mp4
+
+# Third-party local runtime bundle
+/tools/anime25d_runtime/
+
+# Editor and OS metadata
+.DS_Store
+Thumbs.db

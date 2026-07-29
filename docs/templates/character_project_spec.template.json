@@ -1,0 +1,224 @@
+{
+  "schema_version": "live2d_character_project_spec_v1",
+  "approach": "reference_first",
+  "character": {
+    "id": "replace_with_lowercase_id",
+    "name": "replace_with_character_name",
+    "status": "reference_intake"
+  },
+  "canvas": {
+    "width": 1024,
+    "height": 1536,
+    "background": "transparent"
+  },
+  "inputs": {
+    "a_pose_source": "workspace/source_character/<character_id>/<character_id>_a_pose_source.png",
+    "reference_manifest": "workspace/source_character/<character_id>/source_character_refs.json",
+    "immutable_references": true
+  },
+  "identity": {
+    "fixed_face_features": [],
+    "fixed_hair_features": [],
+    "fixed_costume_features": [],
+    "fixed_accessories": [],
+    "palette": []
+  },
+  "source_guides": {
+    "character_bbox": null,
+    "body_center_x": null,
+    "hair_silhouette_bbox": null,
+    "skull_bbox": null,
+    "face_skin_bbox": null,
+    "feature_safe_bbox": null,
+    "head_top_y": null,
+    "chin_y": null,
+    "neck_attachment": null,
+    "eye_line_y": null,
+    "nose_center": null,
+    "mouth_center": null,
+    "shoulder_line_y": null,
+    "waist_line_y": null,
+    "hip_line_y": null,
+    "knee_line_y": null,
+    "ankle_line_y": null,
+    "foot_bottom_y": null,
+    "review_status": "pending_user_review"
+  },
+  "face_target_boxes": {
+    "brow_viewer_left": null,
+    "brow_viewer_right": null,
+    "eye_viewer_left": null,
+    "eye_viewer_right": null,
+    "nose": null,
+    "mouth": null,
+    "authority": "reviewed_manual_source_guide",
+    "detector_role": "diagnostic_only"
+  },
+  "face_rig": {
+    "profile": "detailed_eye_mouth_v1",
+    "legacy_whole_eye_and_mouth_are_source_only": true,
+    "eye_components_per_side": [
+      "sclera",
+      "shadow",
+      "iris",
+      "pupil",
+      "highlight",
+      "lower_lash",
+      "upper_lash",
+      "eyelid"
+    ],
+    "mouth_components": [
+      "cavity",
+      "teeth",
+      "tongue",
+      "upper_lip",
+      "lower_lip",
+      "corner_left",
+      "corner_right"
+    ],
+    "clipping": {
+      "eye_shadow_iris_pupil_highlight": "matching_sclera",
+      "mouth_teeth_tongue": "mouth_cavity"
+    },
+    "standard_parameters": [
+      "ParamEyeLOpen",
+      "ParamEyeROpen",
+      "ParamEyeLSmile",
+      "ParamEyeRSmile",
+      "ParamEyeBallX",
+      "ParamEyeBallY",
+      "ParamEyeBallForm",
+      "ParamMouthOpenY",
+      "ParamMouthForm"
+    ],
+    "viseme_blend_shape_parameters": [
+      "ParamMouthA",
+      "ParamMouthI",
+      "ParamMouthU",
+      "ParamMouthE",
+      "ParamMouthO"
+    ],
+    "viseme_weight_limit": {
+      "group": "MouthViseme",
+      "sum_max": 1.0
+    },
+    "lock_default_form_before_blend_shapes": true,
+    "manual_mesh_required_for": [
+      "upper_lash",
+      "lower_lash",
+      "eyelid",
+      "upper_lip",
+      "lower_lip",
+      "mouth_corners"
+    ]
+  },
+  "layer_policy": {
+    "required_groups": [
+      "hair_back",
+      "body",
+      "head_face_base",
+      "hair_front",
+      "face_features",
+      "accessories"
+    ],
+    "optional_groups": [
+      "body_upper",
+      "body_lower",
+      "hair_side_viewer_left",
+      "hair_side_viewer_right",
+      "weapon"
+    ],
+    "front_hair_over_face_features": true,
+    "full_canvas_default_transform": {
+      "left": 0,
+      "top": 0,
+      "scale": 1
+    }
+  },
+  "layers": [],
+  "rig": {
+    "hierarchy_profile": "body_breath_head_face_hair_v1",
+    "back_hair_roots_follow_head": true,
+    "head_follows_breath": true,
+    "head_local_breath_y": 0,
+    "head_roll_pivot": {
+      "x": "neck_attachment_x",
+      "y": "head_face_base_bottom_minus_reviewed_offset"
+    },
+    "secondary_motion_only_on_free_ends": true
+  },
+  "generation_policy": {
+    "rectangular_crop_is_final_part": false,
+    "non_uniform_stretch_allowed": false,
+    "reuse_other_character_parts": false,
+    "reuse_transform_after_part_regeneration": false,
+    "accessories_must_be_removed_from_parent_art": true,
+    "generated_parts_are_candidates_until_promoted": true
+  },
+  "manual_overrides": {
+    "file": "outputs/generated/<character_id>/parts/USER_LOCKED_PLACEMENT.json",
+    "allowed_fields": [
+      "left",
+      "top",
+      "scale",
+      "anchor_source"
+    ],
+    "detector_may_write_lock": false
+  },
+  "validation": {
+    "required_metrics": [
+      "foreground_ssim",
+      "foreground_mae_similarity",
+      "mask_iou",
+      "source_foreground_recall",
+      "composite_extra_ratio",
+      "opencv_ncc"
+    ],
+    "required_visuals": [
+      "source_overlay",
+      "source_diff",
+      "parts_contact_sheet",
+      "motion_contact_sheet"
+    ],
+    "manual_checks": [
+      "head_face_body_ratio",
+      "jaw_neck_overlap",
+      "eye_shape_size_spacing",
+      "ear_region_intrusion",
+      "front_back_hair_continuity",
+      "accessory_duplication",
+      "breath_attachment",
+      "head_xyz_attachment"
+    ],
+    "thresholds": {
+      "foreground_ssim": null,
+      "foreground_mae_similarity": null,
+      "mask_iou": null,
+      "source_foreground_recall": null,
+      "composite_extra_ratio": null,
+      "opencv_ncc": null
+    }
+  },
+  "promotion": {
+    "candidate_dir": "outputs/generated/<character_id>/candidates",
+    "accepted_dir": "outputs/accepted/<character_id>",
+    "rejected_dir": "outputs/rejected/<character_id>",
+    "required_metadata": [
+      "purpose",
+      "source_reference",
+      "bbox",
+      "anchor",
+      "z_order",
+      "parent_deformer",
+      "composite_preview",
+      "diff_preview",
+      "review_result",
+      "review_reason"
+    ]
+  },
+  "outputs": {
+    "cubism_import_dir": "outputs/live2d/<character_id>_cubism_import",
+    "cubism_export_dir": "outputs/live2d/<character_id>_cubism_export",
+    "vtube_studio_dir": "outputs/live2d/<character_id>_vtube_studio_package"
+  }
+}

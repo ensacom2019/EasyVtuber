@@ -1,0 +1,38 @@
+{
+  "version": "measured_semantic_guide_v1",
+  "source": "workspace/source_character/<character_id>/<source>.png",
+  "canvas": [0, 0],
+  "coordinate_origin": "source image upper-left",
+  "measurement_method": "source edge sampling plus visual feature tracing",
+  "face_frame": {
+    "roll_degrees": 0,
+    "source_baselines": {
+      "eyes": [[0, 0], [0, 0]],
+      "brows": [[0, 0], [0, 0]],
+      "mouth": [[0, 0], [0, 0]]
+    },
+    "face_axis": [[0, 0], [0, 0]]
+  },
+  "groups": {
+    "head_face_base": {"visible_contour": [], "bbox": [0, 0, 0, 0], "pivot": [0, 0], "z_order": 0, "overlap": [], "confidence": 0, "source_note": ""},
+    "face_features": {"landmarks": {}, "bbox": [0, 0, 0, 0], "pivot": [0, 0], "z_order": 0, "overlap": [], "confidence": 0, "source_note": ""},
+    "hair_back": {"visible_contour": [], "bbox": [0, 0, 0, 0], "pivot": [0, 0], "z_order": 0, "overlap": [], "confidence": 0, "source_note": ""},
+    "hair_front": {"visible_contour": [], "bbox": [0, 0, 0, 0], "pivot": [0, 0], "z_order": 0, "overlap": [], "confidence": 0, "source_note": ""},
+    "hair_side_left": {"visible_contour": [], "bbox": [0, 0, 0, 0], "pivot": [0, 0], "z_order": 0, "overlap": [], "confidence": 0, "source_note": ""},
+    "hair_side_right": {"visible_contour": [], "bbox": [0, 0, 0, 0], "pivot": [0, 0], "z_order": 0, "overlap": [], "confidence": 0, "source_note": ""},
+    "body_upper": {"visible_contour": [], "bbox": [0, 0, 0, 0], "pivot": [0, 0], "z_order": 0, "overlap": [], "confidence": 0, "source_note": ""},
+    "body_lower": {"visible_contour": [], "bbox": [0, 0, 0, 0], "pivot": [0, 0], "z_order": 0, "overlap": [], "confidence": 0, "source_note": ""},
+    "accessories": {"visible_contour": [], "bbox": [0, 0, 0, 0], "pivot": [0, 0], "z_order": 0, "overlap": [], "confidence": 0, "source_note": ""}
+  },
+  "review": {
+    "full_overlay": "",
+    "face_overlay": "",
+    "upper_body_overlay": "",
+    "lower_body_overlay": "",
+    "status": "pending"
+  },
+  "acceptance": {
+    "artwork_generation": "blocked",
+    "notes": []
+  }
+}
