@@ -163,6 +163,12 @@
   },
   "generation_policy": {
     "rectangular_crop_is_final_part": false,
+    "source_pixel_extraction_is_final_part": false,
+    "masks_and_outlines_are_generation_guides_only": true,
+    "final_part_material_origin": "reference_guided_new_generation",
+    "final_part_source_pixel_reuse": false,
+    "occluded_regions_must_be_newly_drawn": true,
+    "final_part_manifest_gate_required": true,
     "non_uniform_stretch_allowed": false,
     "reuse_other_character_parts": false,
     "reuse_transform_after_part_regeneration": false,
