@@ -14,7 +14,21 @@
   "inputs": {
     "a_pose_source": "workspace/source_character/<character_id>/<character_id>_a_pose_source.png",
     "reference_manifest": "workspace/source_character/<character_id>/source_character_refs.json",
-    "immutable_references": true
+    "immutable_references": true,
+    "pose_policy": {
+      "required_source_pose": "a_pose",
+      "full_body_visible": true,
+      "arms_separated_from_torso": true,
+      "neutral_or_near_front_view": true,
+      "weapons_and_detachable_accessories_separate": true,
+      "approval_required_before_guides_and_parts": true,
+      "rejection_conditions": [
+        "cropped_body",
+        "occluded_arm",
+        "seated_or_action_pose",
+        "strong_perspective_or_side_rotation"
+      ]
+    }
   },
   "identity": {
     "fixed_face_features": [],
