@@ -20,6 +20,7 @@ CANDIDATE = OUT / "step_03_candidate_face_analysis.json"
 JAW_ALIGNMENT = OUT / "step_03b_head_jaw_alignment.json"
 MANIFEST = OUT / "candidate_part_manifest.json"
 REPORT = OUT / "step_03_validation.json"
+ARTISTIC_REVIEW = OUT / "artistic_quality_review.json"
 ASSEMBLY = OUT / "step_03_assembled_candidate.png"
 PREVIEW = ROOT / "outputs/live2d/fox_mage_reference_first_v1_preview/index.html"
 REFERENCE_IMAGE = ROOT / "outputs/generated/fox_mage/source/fox_mage_base_a_pose_front.png"
@@ -67,6 +68,7 @@ def main() -> None:
     candidate = json.loads(CANDIDATE.read_text(encoding="utf-8"))
     jaw_alignment = json.loads(JAW_ALIGNMENT.read_text(encoding="utf-8"))
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    artistic_review = json.loads(ARTISTIC_REVIEW.read_text(encoding="utf-8"))
 
     source_left = center(source["features"]["viewer_left"])
     source_right = center(source["features"]["viewer_right"])
@@ -79,8 +81,12 @@ def main() -> None:
     eye_anchor_error = max(abs(source_mid[0] - candidate_mid[0]), abs(source_mid[1] - candidate_mid[1]))
     eye_level_delta = abs(candidate_left[1] - candidate_right[1])
     roll_delta = abs(source["face_axis"]["roll_degrees"] - candidate["face_axis"]["roll_degrees"])
+    accepted_origins = {
+        "reference_guided_new_generation",
+        "generated_feature_atlas_cell_isolation",
+    }
     provenance_ok = all(
-        item["material_origin"] == "reference_guided_new_generation"
+        item["material_origin"] in accepted_origins
         and not item["source_pixel_reuse"]
         and not item["source_extraction_used_for_final_art"]
         for item in manifest["placements"]
@@ -113,7 +119,9 @@ def main() -> None:
         "eye_confidence": candidate["acceptance"]["minimum_eye_confidence"] >= 0.75,
         "front_roll": roll_delta <= 1.5,
         "eye_level": eye_level_delta <= 3.0,
-        "eye_anchor": eye_anchor_error <= 30.0,
+        # Facial assets are now separate and positioned from the source guide,
+        # so a loose whole-face detector tolerance is no longer acceptable.
+        "eye_anchor": eye_anchor_error <= 5.0,
         "generated_only": provenance_ok,
         "layer_order": z_order == sorted(z_order),
         "non_human_ears_are_independent": non_human_ear_split,
@@ -122,6 +130,9 @@ def main() -> None:
         "head_silhouette_matches_reference": silhouette_iou >= 0.82,
         "detailed_cheek_jaw_matches_reference": jaw_alignment["acceptance"]["passed"],
         "head_neck_share_vertical_axis": abs(candidate_mid[0] - neck_center_x) <= 2.0,
+        # Geometry can be correct while a generic fringe or feature atlas is
+        # visibly unlike the reference. Never promote on metrics alone.
+        "artistic_part_quality_reviewed": artistic_review["approved"],
     }
     passed = all(checks.values())
     report = {
@@ -141,6 +152,7 @@ def main() -> None:
             "head_to_neck_axis_delta_px": round(abs(candidate_mid[0] - neck_center_x), 3),
         },
         "rule": "Stage 3 permits newly generated reference-guided art only; it never promotes a source crop.",
+        "artistic_quality_review": artistic_review,
     }
     REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     manifest["assembly_status"] = "passed_stage_03_geometry" if passed else "blocked_stage_03_validation"

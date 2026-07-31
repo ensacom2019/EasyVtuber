@@ -18,12 +18,37 @@ SOURCE = ROOT / "outputs/generated/fox_mage/source/fox_mage_base_a_pose_front.pn
 OUT = ROOT / "outputs/generated/fox_mage/reference_first_v1"
 ALPHA = OUT / "step_02_candidates/alpha"
 
-HEAD_ROOT_IDS = {"head_face_base", "ear_viewer_left", "ear_viewer_right"}
+HEAD_ROOT_IDS = {
+    "head_face_base",
+    "ear_viewer_left",
+    "ear_viewer_right",
+    "face_brow_viewer_left",
+    "face_brow_viewer_right",
+    "face_eye_viewer_left",
+    "face_eye_viewer_right",
+    "face_nose",
+    "face_mouth",
+}
+HEAD_ROOT_ORDER = (
+    "head_face_base",
+    "ear_viewer_left",
+    "ear_viewer_right",
+    "face_brow_viewer_left",
+    "face_brow_viewer_right",
+    "face_eye_viewer_left",
+    "face_eye_viewer_right",
+    "face_nose",
+    "face_mouth",
+)
 HEAD_ROOT_CONTRACT = {
     "eye_midpoint": [444.023, 286.33],
     "eye_span": 75.862,
     "chin": [443.397, 361.483],
-    "head_face_target_box": [335, 158, 553, 363],
+    # The blank generated face is placed from the detailed cheek/jaw trace:
+    # raw alpha scale 0.187, origin (348.19, 142.0).  This gives 1.99 px RMS
+    # edge error across the reviewed cheek/jaw path before facial parts are
+    # added.  It is a geometry placement, not a rectangular face crop.
+    "head_face_target_box": [377, 184, 510, 364],
     "ear_root_policy": "separate_non_human_ears_overlap_the_scalp_silhouette",
 }
 
@@ -40,17 +65,23 @@ PART_SPECS = [
     # The current hair layers are all new generated assets.  The previous
     # whole-head hair candidates stay rejected and are never placed again.
     ("hair_back", "010_hair_back_v7.png", (319, 98, 569, 341), 40),
-    # Face scale and position are derived from the source eye span (76 px)
-    # and chin anchor (y=361), not from the generated part's outer bounds.
+    # Blank skin silhouette; human ears and every facial feature are excluded.
+    # The target is fitted to the separately validated cheek/jaw trace.
     ("ear_viewer_left", "015_016_ears_pair_atlas.png", (295, 48, 439, 226), 45, "left"),
     ("ear_viewer_right", "015_016_ears_pair_atlas.png", (450, 48, 594, 226), 46, "right"),
-    # v13's eye-to-chin distance is 11.6% shorter than the source.  Scale
-    # uniformly from the locked chin anchor so eye span and vertical spacing
-    # correct together; never squash the face on one axis.
-    ("head_face_base", "030_head_face_base_no_ears_v13.png", (335, 158, 553, 363), 50),
+    ("head_face_base", "030_head_face_base_blank_v14.png", (377, 184, 510, 364), 50),
+    # These individual assets originate in the newly generated face atlas.
+    # Their boxes are measured from the source landmark guide, then placed
+    # separately so eye, brow, nose, and mouth can each be rigged.
+    ("face_brow_viewer_left", "face_brow_viewer_left_v2.png", (377, 251, 426, 261), 61),
+    ("face_brow_viewer_right", "face_brow_viewer_right_v2.png", (459, 251, 509, 261), 62),
+    ("face_eye_viewer_left", "face_eye_viewer_left_v2.png", (387, 272, 425, 297), 63),
+    ("face_eye_viewer_right", "face_eye_viewer_right_v2.png", (463, 272, 501, 297), 64),
+    ("face_nose", "face_nose_v1.png", (438, 302, 449, 320), 65),
+    ("face_mouth", "face_mouth_v1.png", (427, 323, 460, 335), 66),
     ("hair_side_viewer_left", "045_046_hair_sides_atlas_v6.png", (298, 220, 378, 505), 70, "left"),
     ("hair_side_viewer_right", "045_046_hair_sides_atlas_v6.png", (510, 220, 590, 505), 71, "right"),
-    ("hair_front_fringe", "080_hair_front_fringe_v15.png", (318, 125, 570, 266), 90),
+    ("hair_front_fringe", "080_hair_front_fringe_v16.png", (330, 128, 558, 278), 90),
 ]
 
 PART_RIG_METADATA = {
@@ -67,6 +98,36 @@ PART_RIG_METADATA = {
     "head_face_base": {
         "parent_deformer": "Head",
         "pivot_policy": "reviewed_head_center",
+        "contains_non_human_ear": False,
+    },
+    "face_brow_viewer_left": {
+        "parent_deformer": "Head",
+        "pivot_policy": "brow_midpoint",
+        "contains_non_human_ear": False,
+    },
+    "face_brow_viewer_right": {
+        "parent_deformer": "Head",
+        "pivot_policy": "brow_midpoint",
+        "contains_non_human_ear": False,
+    },
+    "face_eye_viewer_left": {
+        "parent_deformer": "Head",
+        "pivot_policy": "eye_center",
+        "contains_non_human_ear": False,
+    },
+    "face_eye_viewer_right": {
+        "parent_deformer": "Head",
+        "pivot_policy": "eye_center",
+        "contains_non_human_ear": False,
+    },
+    "face_nose": {
+        "parent_deformer": "Head",
+        "pivot_policy": "nose_bridge_anchor",
+        "contains_non_human_ear": False,
+    },
+    "face_mouth": {
+        "parent_deformer": "Head",
+        "pivot_policy": "mouth_center",
         "contains_non_human_ear": False,
     },
 }
@@ -119,7 +180,7 @@ def write_head_root_preview(source: Image.Image, placed_parts: dict[str, tuple[I
     x0, y0, x1, y1 = crop
     reference = source.crop(crop)
     candidate = Image.new("RGBA", source.size, (0, 0, 0, 0))
-    for part_id in HEAD_ROOT_IDS:
+    for part_id in HEAD_ROOT_ORDER:
         image, xy = placed_parts[part_id]
         candidate.alpha_composite(image, xy)
     candidate_crop = candidate.crop(crop)
@@ -133,7 +194,7 @@ def write_head_root_preview(source: Image.Image, placed_parts: dict[str, tuple[I
     board.alpha_composite(right, (left.width, 40))
     draw = ImageDraw.Draw(board)
     draw.text((12, 12), "SOURCE / HEAD ROOT REFERENCE", fill="#f1f4f6")
-    draw.text((left.width + 12, 12), "LOCKED HEAD + SEPARATE EARS / HAIR OMITTED", fill="#f1f4f6")
+    draw.text((left.width + 12, 12), "HEAD + EARS + SEPARATE FACE PARTS / HAIR OMITTED", fill="#f1f4f6")
     for offset_x in (0, left.width):
         eye_x = round((HEAD_ROOT_CONTRACT["eye_midpoint"][0] - x0) * scale) + offset_x
         eye_y = round((HEAD_ROOT_CONTRACT["eye_midpoint"][1] - y0) * scale) + 40
@@ -169,7 +230,11 @@ def main() -> None:
                 "outputs/generated/fox_mage/source/fox_mage_base_a_pose_front.png",
                 "outputs/generated/fox_mage/source/fox_mage_setting_sheet.png",
             ],
-            "material_origin": "reference_guided_new_generation",
+            "material_origin": (
+                "generated_feature_atlas_cell_isolation"
+                if part_id.startswith("face_")
+                else "reference_guided_new_generation"
+            ),
             "source_pixel_reuse": False,
             "source_extraction_used_for_final_art": False,
             "occluded_region_policy": "newly_drawn_or_generated",
@@ -217,6 +282,7 @@ def main() -> None:
         "placements": placements,
         "previews": {
             "head_root_alignment": (OUT / "step_03a_head_root_alignment.png").relative_to(ROOT).as_posix(),
+            "isolated_face_features": (OUT / "step_02b_isolated_face_features.png").relative_to(ROOT).as_posix(),
             "stage_02_candidate_review": (OUT / "step_02_candidate_review.png").relative_to(ROOT).as_posix(),
             "stage_03_assembled_candidate": (OUT / "step_03_assembled_candidate.png").relative_to(ROOT).as_posix(),
             "stage_03_source_comparison": (OUT / "step_03_source_comparison.png").relative_to(ROOT).as_posix(),
@@ -226,7 +292,7 @@ def main() -> None:
 
     preview_dir = ROOT / "outputs/live2d/fox_mage_reference_first_v1_preview"
     preview_dir.mkdir(parents=True, exist_ok=True)
-    html = """<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Fox Mage Reference-First Preview</title><style>body{margin:0;background:#10151b;color:#e9eef2;font:15px system-ui;padding:20px}h1{margin:0 0 6px}p{color:#aab7c2}.status{color:#f0c674}main{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}section{background:#171d24;padding:12px;border:1px solid #2c3742}img{width:100%;height:auto;background:#252c35;display:block}small{color:#83d6c8}</style><h1>Fox Mage: Reference-First Assembly</h1><p class=\"status\">Stage 3 requires geometry, provenance, and visible-continuity validation before promotion.</p><main><section><h2>0. Locked Head Root</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03a_head_root_alignment.png\"></section><section><h2>1. Face Analysis</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_01_face_analysis.png\"></section><section><h2>2. Part Contract</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_part_contract.png\"></section><section><h2>2. Generated Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_candidate_review.png\"></section><section><h2>3. Source Comparison</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03_source_comparison.png\"></section></main>"""
+    html = """<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Fox Mage Reference-First Preview</title><style>body{margin:0;background:#10151b;color:#e9eef2;font:15px system-ui;padding:20px}h1{margin:0 0 6px}p{color:#aab7c2}.status{color:#f0c674}main{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}section{background:#171d24;padding:12px;border:1px solid #2c3742}img{width:100%;height:auto;background:#252c35;display:block}small{color:#83d6c8}</style><h1>Fox Mage: Reference-First Assembly</h1><p class=\"status\">Stage 3 requires geometry, provenance, and visible-continuity validation before promotion.</p><main><section><h2>0. Head + Separate Face Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03a_head_root_alignment.png\"></section><section><h2>1. Face Analysis</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_01_face_analysis.png\"></section><section><h2>2. Part Contract</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_part_contract.png\"></section><section><h2>2b. Isolated Generated Face Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02b_isolated_face_features.png\"></section><section><h2>2. Generated Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_candidate_review.png\"></section><section><h2>3. Source Comparison</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03_source_comparison.png\"></section></main>"""
     html = html.replace(
         '<section><h2>2. Part Contract</h2>',
         '<section><h2>1b. Detailed Cheek / Jaw Guide</h2><img src="../../generated/fox_mage/reference_first_v1/step_01b_source_jaw_contour.png"></section><section><h2>2. Part Contract</h2>',
