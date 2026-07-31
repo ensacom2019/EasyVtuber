@@ -134,10 +134,10 @@ is deliberately narrow:
 | Group | Required parts | Boundary rule |
 | --- | --- | --- |
 | Body | `body_full_attached_neck` | Keep upper body, lower body, arms, legs, and neck in one generated part by default. Do not create a separate neck part. |
-| Head | `head_face_base` | Newly generate the complete skull, cheeks, jaw, and correctly placed ears. It must not contain front hair, feature art, or the body/neck behind it. |
+| Head | `head_face_base` | Newly generate the complete skull, cheeks, and jaw. Human ears may remain with this base only when they are not intended to move independently. Non-human ears are never included: exclude them completely and use the separate animal-trait slots. It must not contain front hair, feature art, or the body/neck behind it. |
 | Hair | `hair_back`, `hair_side_viewer_left`, `hair_side_viewer_right`, `hair_front` | Split hair in detail only. Front hair starts at the parting and contains only the strands in front of the face. It must never show skin, brows, eyes, ears, neck, back hair, or side hair behind it. Side hair remains a complete side mass; do not crop off tips simply to fit the head. |
 | Face | `brows_atlas`, `eyes_atlas`, `nose`, `mouth` | Generate paired brows and paired eyes as individual atlases to keep both sides in one style pass. Later Cubism components may be drawn from the approved atlas, never source crops. |
-| Animal traits | `ear_viewer_left`, `ear_viewer_right`, `tail` when present | Generate separately. Ears exclude hair and skin outside their own form. Tail excludes body, clothing, bags, and background. |
+| Animal traits | `ear_viewer_left`, `ear_viewer_right`, `tail` when present | Generate separately. Every non-human ear is a required independent left/right part, parented to `Head`, with its own root/pivot and no human ear, face skin, hair, neck, or clothing embedded in it. Tail excludes body, clothing, bags, and background. |
 
 Candidate generation uses the source anchors, palette, silhouette, and
 occlusion notes as prompts and validation data. It does not use a rectangular
@@ -166,6 +166,9 @@ Approve each required part only when all checks pass:
 - front hair follows the parting and skin boundary without absorbing brows or
   facial skin;
 - head, ears, jaw, and neck attachment match the source at face zoom;
+- a non-human ear appears exactly once per side as `ear_viewer_left` or
+  `ear_viewer_right`, never baked into `head_face_base`, `hair_back`,
+  `hair_side_*`, or `hair_front`;
 - its origin manifest passes `scripts/validate_final_part_origin.py`.
 
 Any failure keeps the candidate rejected and blocks stage 3. Regenerate the

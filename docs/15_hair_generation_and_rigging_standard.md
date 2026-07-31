@@ -65,8 +65,12 @@ Enable only when supported by the source and character template:
 - `ahoge_01`, `loose_hair_*`, `twin_tail_*`, `side_tail_*`, `bun_*`, `braid_*`
 - `hair_inner_color_*`, `hair_highlight_*`, `hair_accessory_*`
 
-Animal ears and tails are not hair slots: keep them as their own generated
-parts, then record their intended relationship to the hair template.
+Animal ears and tails are not hair slots: every non-human ear is an
+independent left/right generated part, never a region inside `head_face_base`
+or any hair sprite. Parent each ear to `Head`, anchor it at its skull root,
+and record its own pivot, z-order, and hair-occlusion relationship. Human ears
+may stay in the head base only when independent ear motion is intentionally
+out of scope.
 
 ## Hair Analysis and Planning
 
@@ -84,7 +88,8 @@ Generate analysis-only maps for:
 
 - overall hair silhouette and outer contour;
 - scalp/parting and each root attachment;
-- hair-versus-skin boundary around forehead, ears, jaw, and neck;
+- hair-versus-skin boundary around forehead, non-human ear roots, jaw, and
+  neck;
 - dark source-ink paths, retaining only crown-connected paths;
 - strand flow from root to tip;
 - occlusion relationships and intended depth;

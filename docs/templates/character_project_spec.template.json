@@ -144,7 +144,7 @@
         "body_full_attached_neck"
       ],
       "head": [
-        "head_face_base"
+        "head_face_base_without_non_human_ears"
       ],
       "hair": [
         "hair_back",
@@ -162,7 +162,20 @@
         "ear_viewer_left",
         "ear_viewer_right",
         "tail"
-      ]
+      ],
+      "non_human_ear_policy": {
+        "separate_left_right_parts_required": true,
+        "forbidden_parent_parts": [
+          "head_face_base",
+          "hair_back",
+          "hair_side_viewer_left",
+          "hair_side_viewer_right",
+          "hair_front"
+        ],
+        "parent_deformer": "Head",
+        "independent_pivot_required": true,
+        "human_ears_may_remain_in_head_face_base": true
+      }
     },
     "hair_generation": {
       "required": true,
@@ -266,7 +279,8 @@
         "side_hair"
       ],
       "eyes_and_brows_must_be_generated_as_paired_atlases": true,
-      "animal_ears_and_tail_are_separate_when_present": true,
+      "non_human_ears_are_separate_left_right_parts_when_present": true,
+      "human_ears_may_remain_in_head_face_base": true,
       "source_crops_or_masks_are_final_parts": false
     },
     "candidate_generation": {
@@ -288,7 +302,7 @@
         "tail_when_present",
         "body_full_attached_neck",
         "head_face_base",
-        "ears_when_present",
+        "non_human_ears_when_present",
         "face_features",
         "hair_side_and_front",
         "accessories"
@@ -365,7 +379,7 @@
     "optional_groups": [
       "hair_side_viewer_left",
       "hair_side_viewer_right",
-      "animal_ears",
+      "non_human_ears",
       "tail",
       "weapon"
     ],
@@ -431,7 +445,7 @@
       "head_face_body_ratio",
       "jaw_neck_overlap",
       "eye_shape_size_spacing",
-      "ear_region_intrusion",
+      "non_human_ear_separation_and_root_alignment",
       "front_back_hair_continuity",
       "accessory_duplication",
       "breath_attachment",
