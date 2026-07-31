@@ -21,11 +21,44 @@ MANIFEST = OUT / "candidate_part_manifest.json"
 REPORT = OUT / "step_03_validation.json"
 ASSEMBLY = OUT / "step_03_assembled_candidate.png"
 PREVIEW = ROOT / "outputs/live2d/fox_mage_reference_first_v1_preview/index.html"
+REFERENCE_IMAGE = ROOT / "outputs/generated/fox_mage/source/fox_mage_base_a_pose_front.png"
 
 
 def center(feature: dict) -> tuple[float, float]:
     value = feature["center"]
     return float(value[0]), float(value[1])
+
+
+def head_silhouette_iou() -> float:
+    """Compare the full head region, not only face landmarks."""
+    reference = np.asarray(Image.open(REFERENCE_IMAGE).convert("RGB"))
+    candidate = np.asarray(Image.open(ASSEMBLY).convert("RGBA"))
+    x0, y0, x1, y1 = 260, 40, 640, 510
+    source_crop = reference[y0:y1, x0:x1]
+    hsv = cv2.cvtColor(source_crop, cv2.COLOR_RGB2HSV)
+    source_mask = ~((hsv[:, :, 1] < 30) & (hsv[:, :, 2] > 225))
+    candidate_mask = candidate[y0:y1, x0:x1, 3] > 32
+    union = int(np.logical_or(source_mask, candidate_mask).sum())
+    return float(np.logical_and(source_mask, candidate_mask).sum() / union) if union else 0.0
+
+
+def body_neck_center(manifest: dict) -> float:
+    """Measure the body part at its neck, never from its wand-inclusive bounds."""
+    body = next(item for item in manifest["placements"] if item["id"] == "body_full_attached_neck")
+    part = Image.open(ROOT / body["file"]).convert("RGBA")
+    visible = part.crop(part.getchannel("A").getbbox())
+    width, height = body["placed_size"]
+    alpha = np.asarray(
+        visible.resize((width, height), Image.Resampling.LANCZOS).getchannel("A")
+    ) > 32
+    samples = []
+    for y in range(min(70, alpha.shape[0])):
+        xs = np.where(alpha[y])[0]
+        if len(xs):
+            samples.append(float(body["placed_top_left"][0] + xs.mean()))
+    if not samples:
+        raise RuntimeError("Body part has no visible neck samples")
+    return float(np.median(samples))
 
 
 def main() -> None:
@@ -40,6 +73,7 @@ def main() -> None:
 
     source_mid = ((source_left[0] + source_right[0]) / 2, (source_left[1] + source_right[1]) / 2)
     candidate_mid = ((candidate_left[0] + candidate_right[0]) / 2, (candidate_left[1] + candidate_right[1]) / 2)
+    neck_center_x = body_neck_center(manifest)
     eye_anchor_error = max(abs(source_mid[0] - candidate_mid[0]), abs(source_mid[1] - candidate_mid[1]))
     eye_level_delta = abs(candidate_left[1] - candidate_right[1])
     roll_delta = abs(source["face_axis"]["roll_degrees"] - candidate["face_axis"]["roll_degrees"])
@@ -59,6 +93,7 @@ def main() -> None:
         and by_id["head_face_base"]["contains_non_human_ear"] is False
     )
     alpha = np.asarray(Image.open(ASSEMBLY).convert("RGBA"))[:, :, 3]
+    silhouette_iou = head_silhouette_iou()
     components, _, stats, _ = cv2.connectedComponentsWithStats((alpha > 32).astype(np.uint8), 8)
     silhouette_component_count = sum(
         int(stats[label, cv2.CC_STAT_AREA]) >= 200
@@ -82,6 +117,8 @@ def main() -> None:
         "non_human_ears_are_independent": non_human_ear_split,
         "continuous_character_silhouette": silhouette_component_count == 1,
         "jaw_neck_has_no_visible_gap": longest_neck_gap <= 2,
+        "head_silhouette_matches_reference": silhouette_iou >= 0.82,
+        "head_neck_share_vertical_axis": abs(candidate_mid[0] - neck_center_x) <= 2.0,
     }
     passed = all(checks.values())
     report = {
@@ -95,6 +132,8 @@ def main() -> None:
             "candidate_minimum_eye_confidence": candidate["acceptance"]["minimum_eye_confidence"],
             "silhouette_component_count": silhouette_component_count,
             "longest_center_neck_gap_px": longest_neck_gap,
+            "head_silhouette_iou": round(silhouette_iou, 4),
+            "head_to_neck_axis_delta_px": round(abs(candidate_mid[0] - neck_center_x), 3),
         },
         "rule": "Stage 3 permits newly generated reference-guided art only; it never promotes a source crop.",
     }

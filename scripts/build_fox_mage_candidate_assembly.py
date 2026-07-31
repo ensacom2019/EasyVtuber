@@ -18,21 +18,38 @@ SOURCE = ROOT / "outputs/generated/fox_mage/source/fox_mage_base_a_pose_front.pn
 OUT = ROOT / "outputs/generated/fox_mage/reference_first_v1"
 ALPHA = OUT / "step_02_candidates/alpha"
 
+HEAD_ROOT_IDS = {"head_face_base", "ear_viewer_left", "ear_viewer_right"}
+HEAD_ROOT_CONTRACT = {
+    "eye_midpoint": [444.023, 286.33],
+    "eye_span": 75.862,
+    "chin": [443.397, 361.483],
+    "head_face_target_box": [309, 136, 579, 406],
+    "ear_root_policy": "separate_non_human_ears_overlap_the_scalp_silhouette",
+}
+
 
 PART_SPECS = [
     ("tail", "025_tail.png", (536, 902, 868, 1438), 25),
     # The body carries the neck. Its visible neck begins at y=373 at the
     # previous placement, while the locked jaw ends at y=361, so lift it 11 px
     # to create a small hidden overlap rather than a transparent seam.
-    ("body_full_attached_neck", "020_body_full_attached_neck.png", (93, 291, 796, 1734), 30),
-    ("hair_back", "010_hair_back_v6.png", (221, 106, 667, 491), 40),
+    # The body includes a wand on the viewer-left, so its visible bounding box
+    # is not its anatomical center.  Shift the placement from the reviewed
+    # neck center (x=443.5), never from the full-body alpha bounds.
+    ("body_full_attached_neck", "020_body_full_attached_neck.png", (51, 291, 754, 1734), 30),
+    # The current hair layers are all new generated assets.  The previous
+    # whole-head hair candidates stay rejected and are never placed again.
+    ("hair_back", "010_hair_back_v7.png", (319, 98, 569, 341), 40),
     # Face scale and position are derived from the source eye span (76 px)
     # and chin anchor (y=361), not from the generated part's outer bounds.
-    ("ear_viewer_left", "015_016_ears_pair_atlas.png", (295, 48, 439, 226), 35, "left"),
-    ("ear_viewer_right", "015_016_ears_pair_atlas.png", (450, 48, 594, 226), 36, "right"),
-    ("head_face_base", "030_head_face_base_no_ears_v11.png", (309, 136, 579, 406), 50),
-    ("hair_crown", "075_hair_crown_v13.png", (286, 88, 603, 299), 85),
-    ("hair_front_fringe", "080_hair_front_fringe_v6.png", (330, 104, 560, 286), 90),
+    ("ear_viewer_left", "015_016_ears_pair_atlas.png", (295, 48, 439, 226), 45, "left"),
+    ("ear_viewer_right", "015_016_ears_pair_atlas.png", (450, 48, 594, 226), 46, "right"),
+    # v12's raw eye span is 111 px at 270 px wide.  Scale it to the source
+    # 76 px span first, then position it from the source eye midpoint.
+    ("head_face_base", "030_head_face_base_no_ears_v12.png", (352, 185, 536, 369), 50),
+    ("hair_side_viewer_left", "045_046_hair_sides_atlas_v6.png", (310, 220, 390, 505), 70, "left"),
+    ("hair_side_viewer_right", "045_046_hair_sides_atlas_v6.png", (498, 220, 578, 505), 71, "right"),
+    ("hair_front_fringe", "080_hair_front_fringe_v15.png", (318, 125, 570, 266), 90),
 ]
 
 PART_RIG_METADATA = {
@@ -95,12 +112,47 @@ def contact_sheet(parts: list[tuple[str, Image.Image]]) -> Image.Image:
     return sheet
 
 
+def write_head_root_preview(source: Image.Image, placed_parts: dict[str, tuple[Image.Image, tuple[int, int]]]) -> None:
+    """Show the locked face/ear root before any hair is promoted."""
+    crop = (260, 40, 640, 510)
+    x0, y0, x1, y1 = crop
+    reference = source.crop(crop)
+    candidate = Image.new("RGBA", source.size, (0, 0, 0, 0))
+    for part_id in HEAD_ROOT_IDS:
+        image, xy = placed_parts[part_id]
+        candidate.alpha_composite(image, xy)
+    candidate_crop = candidate.crop(crop)
+    candidate_background = Image.new("RGBA", candidate_crop.size, "#f8f5f0")
+    candidate_background.alpha_composite(candidate_crop)
+    scale = 2
+    left = reference.resize((reference.width * scale, reference.height * scale), Image.Resampling.LANCZOS)
+    right = candidate_background.resize(left.size, Image.Resampling.LANCZOS)
+    board = Image.new("RGBA", (left.width * 2, left.height + 40), "#161b22")
+    board.alpha_composite(left, (0, 40))
+    board.alpha_composite(right, (left.width, 40))
+    draw = ImageDraw.Draw(board)
+    draw.text((12, 12), "SOURCE / HEAD ROOT REFERENCE", fill="#f1f4f6")
+    draw.text((left.width + 12, 12), "LOCKED HEAD + SEPARATE EARS / HAIR OMITTED", fill="#f1f4f6")
+    for offset_x in (0, left.width):
+        eye_x = round((HEAD_ROOT_CONTRACT["eye_midpoint"][0] - x0) * scale) + offset_x
+        eye_y = round((HEAD_ROOT_CONTRACT["eye_midpoint"][1] - y0) * scale) + 40
+        chin_x = round((HEAD_ROOT_CONTRACT["chin"][0] - x0) * scale) + offset_x
+        chin_y = round((HEAD_ROOT_CONTRACT["chin"][1] - y0) * scale) + 40
+        draw.line((eye_x - 78, eye_y, eye_x + 78, eye_y), fill="#38d7d4", width=2)
+        draw.ellipse((chin_x - 4, chin_y - 4, chin_x + 4, chin_y + 4), fill="#ffcf5a")
+    board.save(OUT / "step_03a_head_root_alignment.png")
+    (OUT / "head_root_contract.json").write_text(
+        json.dumps(HEAD_ROOT_CONTRACT, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     source = Image.open(SOURCE).convert("RGBA")
     canvas = Image.new("RGBA", source.size, (0, 0, 0, 0))
     placements = []
     contact_parts = []
+    placed_parts: dict[str, tuple[Image.Image, tuple[int, int]]] = {}
 
     for spec in sorted(PART_SPECS, key=lambda item: item[3]):
         part_id, filename, target, z_order, *optional_half = spec
@@ -108,6 +160,7 @@ def main() -> None:
         contact_parts.append((part_id, part))
         placed, xy = fit_to_box(part, target)
         canvas.alpha_composite(placed, xy)
+        placed_parts[part_id] = (placed, xy)
         placements.append({
             "id": part_id,
             "file": (ALPHA / filename).relative_to(ROOT).as_posix(),
@@ -133,6 +186,7 @@ def main() -> None:
 
     canvas.save(OUT / "step_03_assembled_candidate.png")
     contact_sheet(contact_parts).save(OUT / "step_02_candidate_review.png")
+    write_head_root_preview(source, placed_parts)
 
     scale = 0.42
     left = source.resize((round(source.width * scale), round(source.height * scale)), Image.Resampling.LANCZOS)
@@ -148,6 +202,7 @@ def main() -> None:
     manifest = {
         "version": "fox_mage_reference_first_v1",
         "character": "fox_mage",
+        "head_root_status": "locked_before_hair_assembly",
         "assembly_status": "pending_stage_03_validation",
         "accepted_final_live2d_parts": False,
         "reason": "Geometry, provenance, and visible-continuity validation must pass before promotion.",
@@ -160,6 +215,7 @@ def main() -> None:
         ],
         "placements": placements,
         "previews": {
+            "head_root_alignment": (OUT / "step_03a_head_root_alignment.png").relative_to(ROOT).as_posix(),
             "stage_02_candidate_review": (OUT / "step_02_candidate_review.png").relative_to(ROOT).as_posix(),
             "stage_03_assembled_candidate": (OUT / "step_03_assembled_candidate.png").relative_to(ROOT).as_posix(),
             "stage_03_source_comparison": (OUT / "step_03_source_comparison.png").relative_to(ROOT).as_posix(),
@@ -169,7 +225,7 @@ def main() -> None:
 
     preview_dir = ROOT / "outputs/live2d/fox_mage_reference_first_v1_preview"
     preview_dir.mkdir(parents=True, exist_ok=True)
-    html = """<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Fox Mage Reference-First Preview</title><style>body{margin:0;background:#10151b;color:#e9eef2;font:15px system-ui;padding:20px}h1{margin:0 0 6px}p{color:#aab7c2}.status{color:#f0c674}main{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}section{background:#171d24;padding:12px;border:1px solid #2c3742}img{width:100%;height:auto;background:#252c35;display:block}small{color:#83d6c8}</style><h1>Fox Mage: Reference-First Assembly</h1><p class=\"status\">Stage 3 requires geometry, provenance, and visible-continuity validation before promotion.</p><main><section><h2>1. Face Analysis</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_01_face_analysis.png\"></section><section><h2>2. Part Contract</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_part_contract.png\"></section><section><h2>2. Generated Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_candidate_review.png\"></section><section><h2>3. Source Comparison</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03_source_comparison.png\"></section></main>"""
+    html = """<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Fox Mage Reference-First Preview</title><style>body{margin:0;background:#10151b;color:#e9eef2;font:15px system-ui;padding:20px}h1{margin:0 0 6px}p{color:#aab7c2}.status{color:#f0c674}main{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}section{background:#171d24;padding:12px;border:1px solid #2c3742}img{width:100%;height:auto;background:#252c35;display:block}small{color:#83d6c8}</style><h1>Fox Mage: Reference-First Assembly</h1><p class=\"status\">Stage 3 requires geometry, provenance, and visible-continuity validation before promotion.</p><main><section><h2>0. Locked Head Root</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03a_head_root_alignment.png\"></section><section><h2>1. Face Analysis</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_01_face_analysis.png\"></section><section><h2>2. Part Contract</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_part_contract.png\"></section><section><h2>2. Generated Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_candidate_review.png\"></section><section><h2>3. Source Comparison</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03_source_comparison.png\"></section></main>"""
     (preview_dir / "index.html").write_text(html, encoding="utf-8")
     print(json.dumps({"assembly": str(OUT / "step_03_assembled_candidate.png"), "comparison": str(OUT / "step_03_source_comparison.png"), "preview": str(preview_dir / "index.html")}, ensure_ascii=False))
 
