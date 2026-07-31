@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs/generated/fox_mage/reference_first_v1"
 SOURCE = OUT / "step_01_face_analysis.json"
 CANDIDATE = OUT / "step_03_candidate_face_analysis.json"
+JAW_ALIGNMENT = OUT / "step_03b_head_jaw_alignment.json"
 MANIFEST = OUT / "candidate_part_manifest.json"
 REPORT = OUT / "step_03_validation.json"
 ASSEMBLY = OUT / "step_03_assembled_candidate.png"
@@ -64,6 +65,7 @@ def body_neck_center(manifest: dict) -> float:
 def main() -> None:
     source = json.loads(SOURCE.read_text(encoding="utf-8"))
     candidate = json.loads(CANDIDATE.read_text(encoding="utf-8"))
+    jaw_alignment = json.loads(JAW_ALIGNMENT.read_text(encoding="utf-8"))
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
 
     source_left = center(source["features"]["viewer_left"])
@@ -118,6 +120,7 @@ def main() -> None:
         "continuous_character_silhouette": silhouette_component_count == 1,
         "jaw_neck_has_no_visible_gap": longest_neck_gap <= 2,
         "head_silhouette_matches_reference": silhouette_iou >= 0.82,
+        "detailed_cheek_jaw_matches_reference": jaw_alignment["acceptance"]["passed"],
         "head_neck_share_vertical_axis": abs(candidate_mid[0] - neck_center_x) <= 2.0,
     }
     passed = all(checks.values())
@@ -133,6 +136,8 @@ def main() -> None:
             "silhouette_component_count": silhouette_component_count,
             "longest_center_neck_gap_px": longest_neck_gap,
             "head_silhouette_iou": round(silhouette_iou, 4),
+            "jaw_contour_mean_edge_error_px": jaw_alignment["mean_edge_error_px"],
+            "jaw_contour_max_edge_error_px": jaw_alignment["max_edge_error_px"],
             "head_to_neck_axis_delta_px": round(abs(candidate_mid[0] - neck_center_x), 3),
         },
         "rule": "Stage 3 permits newly generated reference-guided art only; it never promotes a source crop.",

@@ -23,7 +23,7 @@ HEAD_ROOT_CONTRACT = {
     "eye_midpoint": [444.023, 286.33],
     "eye_span": 75.862,
     "chin": [443.397, 361.483],
-    "head_face_target_box": [309, 136, 579, 406],
+    "head_face_target_box": [335, 158, 553, 363],
     "ear_root_policy": "separate_non_human_ears_overlap_the_scalp_silhouette",
 }
 
@@ -44,9 +44,10 @@ PART_SPECS = [
     # and chin anchor (y=361), not from the generated part's outer bounds.
     ("ear_viewer_left", "015_016_ears_pair_atlas.png", (295, 48, 439, 226), 45, "left"),
     ("ear_viewer_right", "015_016_ears_pair_atlas.png", (450, 48, 594, 226), 46, "right"),
-    # v12's raw eye span is 111 px at 270 px wide.  Scale it to the source
-    # 76 px span first, then position it from the source eye midpoint.
-    ("head_face_base", "030_head_face_base_no_ears_v12.png", (352, 185, 536, 369), 50),
+    # v13's eye-to-chin distance is 11.6% shorter than the source.  Scale
+    # uniformly from the locked chin anchor so eye span and vertical spacing
+    # correct together; never squash the face on one axis.
+    ("head_face_base", "030_head_face_base_no_ears_v13.png", (335, 158, 553, 363), 50),
     ("hair_side_viewer_left", "045_046_hair_sides_atlas_v6.png", (298, 220, 378, 505), 70, "left"),
     ("hair_side_viewer_right", "045_046_hair_sides_atlas_v6.png", (510, 220, 590, 505), 71, "right"),
     ("hair_front_fringe", "080_hair_front_fringe_v15.png", (318, 125, 570, 266), 90),
@@ -226,6 +227,14 @@ def main() -> None:
     preview_dir = ROOT / "outputs/live2d/fox_mage_reference_first_v1_preview"
     preview_dir.mkdir(parents=True, exist_ok=True)
     html = """<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Fox Mage Reference-First Preview</title><style>body{margin:0;background:#10151b;color:#e9eef2;font:15px system-ui;padding:20px}h1{margin:0 0 6px}p{color:#aab7c2}.status{color:#f0c674}main{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}section{background:#171d24;padding:12px;border:1px solid #2c3742}img{width:100%;height:auto;background:#252c35;display:block}small{color:#83d6c8}</style><h1>Fox Mage: Reference-First Assembly</h1><p class=\"status\">Stage 3 requires geometry, provenance, and visible-continuity validation before promotion.</p><main><section><h2>0. Locked Head Root</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03a_head_root_alignment.png\"></section><section><h2>1. Face Analysis</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_01_face_analysis.png\"></section><section><h2>2. Part Contract</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_part_contract.png\"></section><section><h2>2. Generated Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_candidate_review.png\"></section><section><h2>3. Source Comparison</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03_source_comparison.png\"></section></main>"""
+    html = html.replace(
+        '<section><h2>2. Part Contract</h2>',
+        '<section><h2>1b. Detailed Cheek / Jaw Guide</h2><img src="../../generated/fox_mage/reference_first_v1/step_01b_source_jaw_contour.png"></section><section><h2>2. Part Contract</h2>',
+    ).replace(
+        '</section></main>',
+        '</section><section><h2>3b. Head / Jaw Geometry</h2><img src="../../generated/fox_mage/reference_first_v1/step_03b_head_jaw_alignment.png"></section></main>',
+        1,
+    )
     (preview_dir / "index.html").write_text(html, encoding="utf-8")
     print(json.dumps({"assembly": str(OUT / "step_03_assembled_candidate.png"), "comparison": str(OUT / "step_03_source_comparison.png"), "preview": str(preview_dir / "index.html")}, ensure_ascii=False))
 
