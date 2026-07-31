@@ -9,8 +9,8 @@ machine-readable record and a review preview before the next stage starts.
 
 ## Non-Negotiable Rules
 
-- Start a new character from a full-body A-pose reference unless an approved
-  exception says otherwise.
+- Every new character begins with the two locked source resources defined
+  below. Do not begin part analysis from an unapproved illustration.
 - Source masks, detector landmarks, colors, and outlines are guides. They are
   never final art and source pixels are never copied into a final part.
 - A final part must record `material_origin:
@@ -22,17 +22,75 @@ machine-readable record and a review preview before the next stage starts.
   partial rig.
 - Save a PNG preview and JSON record for stages 1, 2, and 3.
 
+## Required Source Resource Generation
+
+Generate and lock the following two source resources before face analysis.
+
+### 1. Neutral A-Pose Base Source
+
+Generate a full-body A-pose image first. The face, skull, and hair must be
+front-facing: no head roll, yaw, or pitch, and no intentionally tilted
+shoulders or hair angle that disguises the frontal construction. The entire
+body must be visible with separated arms and a neutral presentation.
+
+This is the **geometry authority** for the project: body scale, head-to-body
+ratio, centered face axis, eye-height baseline, jaw/neck attachment, and
+anchor coordinate system all follow this base source.
+
+Required file role: `base_a_pose_front_source`.
+
+### 2. Setting-Sheet Source Derived From the Base
+
+Use the locked A-pose base as the image reference when generating the character
+setting sheet with the approved setting-sheet prompt. The attached prompt is a
+design-document prompt: it should preserve the same character identity and
+include the full-body front A-pose, face close-up, feature placement notes,
+color specifications, costume details, and hairstyle/design variants required
+by the sheet.
+
+The setting sheet is the **design authority** for face detail, hair shape,
+costume, accessories, palette, and material treatment. It must not redesign
+the base character or introduce a different face, body proportion, or viewing
+angle.
+
+Required file roles:
+
+- `setting_sheet_prompt_file`
+- `setting_sheet_source`
+
+### 3. Dual-Reference Rule for Part Separation
+
+Both locked sources are required during face analysis, part-contract planning,
+generation prompts, candidate review, and assembly comparison.
+
+- Use the A-pose base to resolve pose, frontal geometry, anchor coordinates,
+  head scale, face axis, jaw, and neck attachment.
+- Use the setting sheet to resolve identity detail: eyes, brows, nose, mouth,
+  hair strands, costume, accessories, colors, and rendering treatment.
+- When the two sources disagree, stop and regenerate or correct the setting
+  sheet from the locked base. Do not silently choose a third interpretation.
+
+Required record: `step_00_source_resource_manifest.json`, containing both
+immutable paths, the setting-sheet prompt path, review status, and their
+authority roles.
+
 ## Stage 0: Reference Intake
 
-1. Store the immutable full-body source and its canvas dimensions.
-2. Confirm the A-pose: full body visible, arms separated from the torso,
-   neutral or near-front view, and detachable accessories identified.
-3. Create the character project spec from
+1. Store the immutable A-pose base and the derived setting sheet with their
+   canvas dimensions and the approved prompt path.
+2. Confirm the A-pose base: full body visible, arms separated from the torso,
+   face and head front-facing without roll/yaw/pitch, and detachable
+   accessories identified.
+3. Confirm the setting sheet preserves the base identity, frontal geometry,
+   and A-pose instead of substituting another illustration.
+4. Create the character project spec from
    `docs/templates/character_project_spec.template.json`.
-4. Reject cropped, strongly foreshortened, seated, or action-pose sources
+5. Reject cropped, strongly foreshortened, seated, action-pose, or tilted-head
+   sources
    before face analysis begins.
 
-Required record: `step_00_reference_intake.json`.
+Required records: `step_00_source_resource_manifest.json` and
+`step_00_reference_intake.json`.
 
 ## Stage 1: Face Analysis and Anchors
 
@@ -43,6 +101,10 @@ Use at least two independent sources of evidence:
 2. Source-pixel review of skin boundary, dark ink lines, face roll, jaw,
    brows, eyelids, iris centers, nose, mouth, ears, hairline, and neck
    attachment.
+
+Review the front A-pose base and the derived setting sheet side by side. The
+base locks the face axis and geometry; the setting sheet supplies identity
+detail and final design intent.
 
 The detector is not authoritative. Correct its candidate against a zoomed
 source overlay, then lock the reviewed anchors:

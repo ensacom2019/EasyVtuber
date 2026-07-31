@@ -15,6 +15,44 @@
     "a_pose_source": "workspace/source_character/<character_id>/<character_id>_a_pose_source.png",
     "reference_manifest": "workspace/source_character/<character_id>/source_character_refs.json",
     "immutable_references": true,
+    "source_resource_generation": {
+      "required": true,
+      "base_a_pose_front_source": "workspace/source_character/<character_id>/<character_id>_base_a_pose_front.png",
+      "setting_sheet_prompt_file": "workspace/prompts/<character_id>/<character_id>_setting_sheet_prompt.txt",
+      "setting_sheet_source": "workspace/source_character/<character_id>/<character_id>_setting_sheet.png",
+      "required_sequence": [
+        "generate_and_lock_base_a_pose_front_source",
+        "generate_setting_sheet_source_from_locked_base_and_approved_prompt",
+        "use_both_locked_sources_for_analysis_separation_and_assembly"
+      ],
+      "base_source_authority": [
+        "full_body_a_pose",
+        "front_facing_head_and_face",
+        "pose_geometry",
+        "head_body_ratio",
+        "face_axis_and_anchor_coordinates",
+        "jaw_and_neck_attachment"
+      ],
+      "setting_sheet_authority": [
+        "character_identity",
+        "face_feature_detail",
+        "hair_shape",
+        "costume_and_accessories",
+        "palette_and_material_treatment"
+      ],
+      "base_pose_constraints": {
+        "full_body_visible": true,
+        "a_pose": true,
+        "face_front_facing": true,
+        "head_roll_degrees": 0,
+        "head_yaw_degrees": 0,
+        "head_pitch_degrees": 0,
+        "hair_must_not_fake_a_tilted_head": true
+      },
+      "setting_sheet_must_preserve_base_identity_and_frontal_geometry": true,
+      "both_sources_required_for_part_separation": true,
+      "source_conflict_policy": "correct_or_regenerate_setting_sheet_from_locked_base"
+    },
     "pose_policy": {
       "required_source_pose": "a_pose",
       "full_body_visible": true,
