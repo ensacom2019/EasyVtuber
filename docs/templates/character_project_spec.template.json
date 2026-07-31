@@ -164,6 +164,96 @@
         "tail"
       ]
     },
+    "hair_generation": {
+      "required": true,
+      "standard_document": "docs/15_hair_generation_and_rigging_standard.md",
+      "archetype": "pending_classification",
+      "detail_density": "medium",
+      "shared_hair_construction_sheet_required": true,
+      "source_analysis_is_final_art": false,
+      "universal_baseline_slots": [
+        "hair_back",
+        "hair_side_viewer_left",
+        "hair_side_viewer_right",
+        "hair_front"
+      ],
+      "conditional_slots": [
+        "hair_front_center",
+        "hair_front_left_01",
+        "hair_front_right_01",
+        "hair_back_left_01",
+        "hair_back_right_01",
+        "hair_back_lower_01",
+        "hair_side_viewer_left_01",
+        "hair_side_viewer_right_01",
+        "ahoge_01",
+        "loose_hair",
+        "twin_tail",
+        "side_tail",
+        "bun",
+        "braid",
+        "hair_inner_color",
+        "hair_highlight",
+        "hair_accessory"
+      ],
+      "split_only_when": [
+        "different_root_or_pivot",
+        "crosses_a_separate_layer",
+        "separately_visible_tip",
+        "changes_outer_silhouette",
+        "identity_lock_feature",
+        "separate_motion_requirement"
+      ],
+      "front_hair_forbidden_content": [
+        "skin",
+        "brows",
+        "lashes",
+        "eyes",
+        "ears",
+        "neck",
+        "side_hair",
+        "back_hair",
+        "accessories"
+      ],
+      "candidate_policy": {
+        "parallel_after_contract_lock": true,
+        "newly_generated_or_redrawn_only": true,
+        "source_pixel_reuse": false,
+        "full_canvas_validation_before_tight_crop": true,
+        "hidden_overlap_policy": "new_art_underlap_only"
+      },
+      "character_hair_template": {
+        "version": 1,
+        "inherit_by_default": true,
+        "identity_locks": [
+          "silhouette",
+          "parting_and_bang_pattern",
+          "face_framing_locks",
+          "signature_strands",
+          "palette_structure",
+          "accessory_attachment"
+        ],
+        "approved_split_counts": {},
+        "approved_parts": [],
+        "versioned_change_required_for": [
+          "parting",
+          "silhouette",
+          "signature_strands",
+          "palette_structure",
+          "pivot",
+          "z_order"
+        ]
+      },
+      "required_artifacts": [
+        "hair_evidence_map.png",
+        "hair_construction_sheet.png",
+        "hair_part_contract.json",
+        "hair_candidate_contact_sheet.png",
+        "hair_source_overlay.png",
+        "hair_assembly_comparison.png",
+        "hair_motion_contact_sheet.png"
+      ]
+    },
     "ownership_rules": {
       "body_and_neck_are_one_default_part": true,
       "front_hair_forbidden_content": [

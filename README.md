@@ -163,6 +163,7 @@ requirements.txt  Python 의존성
 - [Detailed face rigging](docs/07_detailed_face_rigging.md)
 - [Front-hair acceptance protocol](docs/10_source_guide_acceptance_protocol.md)
 - [Reference-first part separation standard](docs/14_reference_first_part_separation_standard.md)
+- [Hair generation and rigging standard](docs/15_hair_generation_and_rigging_standard.md)
 - [Update postmortem](docs/varsity_bob_update_postmortem.md)
 
 ## 상태
