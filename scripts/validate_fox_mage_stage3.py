@@ -9,6 +9,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import cv2
+import numpy as np
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs/generated/fox_mage/reference_first_v1"
@@ -16,6 +19,8 @@ SOURCE = OUT / "step_01_face_analysis.json"
 CANDIDATE = OUT / "step_03_candidate_face_analysis.json"
 MANIFEST = OUT / "candidate_part_manifest.json"
 REPORT = OUT / "step_03_validation.json"
+ASSEMBLY = OUT / "step_03_assembled_candidate.png"
+PREVIEW = ROOT / "outputs/live2d/fox_mage_reference_first_v1_preview/index.html"
 
 
 def center(feature: dict) -> tuple[float, float]:
@@ -53,6 +58,19 @@ def main() -> None:
         and all(by_id[part]["contains_non_human_ear"] for part in required_ears)
         and by_id["head_face_base"]["contains_non_human_ear"] is False
     )
+    alpha = np.asarray(Image.open(ASSEMBLY).convert("RGBA"))[:, :, 3]
+    components, _, stats, _ = cv2.connectedComponentsWithStats((alpha > 32).astype(np.uint8), 8)
+    silhouette_component_count = sum(
+        int(stats[label, cv2.CC_STAT_AREA]) >= 200
+        for label in range(1, components)
+    )
+    center_x = alpha.shape[1] // 2
+    neck_column = alpha[350:430, center_x] > 32
+    longest_neck_gap = 0
+    current_gap = 0
+    for visible in neck_column:
+        current_gap = 0 if visible else current_gap + 1
+        longest_neck_gap = max(longest_neck_gap, current_gap)
     checks = {
         "single_face": candidate["acceptance"]["single_face_detected"],
         "eye_confidence": candidate["acceptance"]["minimum_eye_confidence"] >= 0.75,
@@ -62,6 +80,8 @@ def main() -> None:
         "generated_only": provenance_ok,
         "layer_order": z_order == sorted(z_order),
         "non_human_ears_are_independent": non_human_ear_split,
+        "continuous_character_silhouette": silhouette_component_count == 1,
+        "jaw_neck_has_no_visible_gap": longest_neck_gap <= 2,
     }
     passed = all(checks.values())
     report = {
@@ -73,10 +93,36 @@ def main() -> None:
             "eye_level_delta_px": round(eye_level_delta, 3),
             "eye_anchor_error_px": round(eye_anchor_error, 3),
             "candidate_minimum_eye_confidence": candidate["acceptance"]["minimum_eye_confidence"],
+            "silhouette_component_count": silhouette_component_count,
+            "longest_center_neck_gap_px": longest_neck_gap,
         },
         "rule": "Stage 3 permits newly generated reference-guided art only; it never promotes a source crop.",
     }
     REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    manifest["assembly_status"] = "passed_stage_03_geometry" if passed else "blocked_stage_03_validation"
+    manifest["accepted_final_live2d_parts"] = passed
+    manifest["reason"] = (
+        "Selected parts passed the reference geometry, provenance, and visible-continuity gate."
+        if passed
+        else "Stage 3 is blocked: one or more geometry, provenance, or visible-continuity checks failed."
+    )
+    for part in manifest["placements"]:
+        part["review_state"] = "accepted_stage_03" if passed else "candidate_review"
+    MANIFEST.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    if PREVIEW.exists():
+        html = PREVIEW.read_text(encoding="utf-8")
+        status = (
+            "Stage 3 accepted: source anchors, generated-only provenance, and visible continuity passed."
+            if passed
+            else "Stage 3 blocked: correct the failed geometry, provenance, or visible-continuity check."
+        )
+        PREVIEW.write_text(
+            html.replace(
+                "Stage 3 requires geometry, provenance, and visible-continuity validation before promotion.",
+                status,
+            ),
+            encoding="utf-8",
+        )
     print(json.dumps(report, ensure_ascii=False))
     if not passed:
         raise SystemExit(1)
