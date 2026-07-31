@@ -47,8 +47,8 @@ PART_SPECS = [
     # v12's raw eye span is 111 px at 270 px wide.  Scale it to the source
     # 76 px span first, then position it from the source eye midpoint.
     ("head_face_base", "030_head_face_base_no_ears_v12.png", (352, 185, 536, 369), 50),
-    ("hair_side_viewer_left", "045_046_hair_sides_atlas_v6.png", (310, 220, 390, 505), 70, "left"),
-    ("hair_side_viewer_right", "045_046_hair_sides_atlas_v6.png", (498, 220, 578, 505), 71, "right"),
+    ("hair_side_viewer_left", "045_046_hair_sides_atlas_v6.png", (298, 220, 378, 505), 70, "left"),
+    ("hair_side_viewer_right", "045_046_hair_sides_atlas_v6.png", (510, 220, 590, 505), 71, "right"),
     ("hair_front_fringe", "080_hair_front_fringe_v15.png", (318, 125, 570, 266), 90),
 ]
 
