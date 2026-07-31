@@ -162,6 +162,7 @@ requirements.txt  Python 의존성
 - [Production playbook](docs/06_production_playbook.md)
 - [Detailed face rigging](docs/07_detailed_face_rigging.md)
 - [Front-hair acceptance protocol](docs/10_source_guide_acceptance_protocol.md)
+- [Reference-first part separation standard](docs/14_reference_first_part_separation_standard.md)
 - [Update postmortem](docs/varsity_bob_update_postmortem.md)
 
 ## 상태

@@ -68,6 +68,105 @@
     "authority": "reviewed_manual_source_guide",
     "detector_role": "diagnostic_only"
   },
+  "part_separation_workflow": {
+    "required": true,
+    "workflow_version": "reference_first_part_separation_v1",
+    "standard_document": "docs/14_reference_first_part_separation_standard.md",
+    "stage_previews_required": true,
+    "stage_outputs": [
+      "step_01_face_analysis.png",
+      "step_01_face_analysis.json",
+      "step_02_part_contract.png",
+      "step_02_part_contract.json",
+      "step_02_candidate_review.png",
+      "step_03_assembled_preview.png",
+      "step_03_source_comparison.png",
+      "step_03_assembly.json"
+    ],
+    "face_analysis": {
+      "minimum_independent_evidence_sources": 2,
+      "required_sources": [
+        "anime_face_detector_diagnostic_candidate",
+        "source_pixel_skin_ink_contour_review"
+      ],
+      "detector_is_authoritative": false,
+      "reviewed_anchors_required": [
+        "face_center_and_roll",
+        "jaw_cheek_chin_contour",
+        "eyes_iris_lids_lashes",
+        "brows_excluding_lashes",
+        "nose_and_mouth",
+        "ears",
+        "neck_attachment",
+        "parting_and_hair_silhouette"
+      ]
+    },
+    "default_part_contract": {
+      "body": [
+        "body_full_attached_neck"
+      ],
+      "head": [
+        "head_face_base"
+      ],
+      "hair": [
+        "hair_back",
+        "hair_side_viewer_left",
+        "hair_side_viewer_right",
+        "hair_front"
+      ],
+      "face": [
+        "brows_atlas",
+        "eyes_atlas",
+        "nose",
+        "mouth"
+      ],
+      "animal_traits_when_present": [
+        "ear_viewer_left",
+        "ear_viewer_right",
+        "tail"
+      ]
+    },
+    "ownership_rules": {
+      "body_and_neck_are_one_default_part": true,
+      "front_hair_forbidden_content": [
+        "skin",
+        "brows",
+        "eyes",
+        "ears",
+        "neck",
+        "back_hair",
+        "side_hair"
+      ],
+      "eyes_and_brows_must_be_generated_as_paired_atlases": true,
+      "animal_ears_and_tail_are_separate_when_present": true,
+      "source_crops_or_masks_are_final_parts": false
+    },
+    "candidate_generation": {
+      "parallel_after_prompts_are_locked": true,
+      "material_origin": "reference_guided_new_generation",
+      "source_pixel_reuse": false,
+      "occluded_regions": "newly_drawn_or_generated"
+    },
+    "assembly": {
+      "blocked_until_all_required_candidates_approved": true,
+      "anchor_source": "reviewed_manual_source_guide",
+      "allowed_transforms": [
+        "uniform_scale",
+        "translation",
+        "reviewed_rotation"
+      ],
+      "default_render_order": [
+        "hair_back",
+        "tail_when_present",
+        "body_full_attached_neck",
+        "head_face_base",
+        "ears_when_present",
+        "face_features",
+        "hair_side_and_front",
+        "accessories"
+      ]
+    }
+  },
   "face_rig": {
     "profile": "detailed_eye_mouth_v1",
     "legacy_whole_eye_and_mouth_are_source_only": true,
@@ -136,10 +235,10 @@
       "accessories"
     ],
     "optional_groups": [
-      "body_upper",
-      "body_lower",
       "hair_side_viewer_left",
       "hair_side_viewer_right",
+      "animal_ears",
+      "tail",
       "weapon"
     ],
     "front_hair_over_face_features": true,
