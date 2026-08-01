@@ -202,6 +202,34 @@ def contact_sheet(parts: list[tuple[str, Image.Image]]) -> Image.Image:
     return sheet
 
 
+def write_active_face_parts_preview(placed_parts: dict[str, tuple[Image.Image, tuple[int, int]]]) -> None:
+    """Make the active face art and version selection visible at a glance."""
+    active = (
+        ("BROW L / v5", "face_brow_viewer_left"),
+        ("BROW R / v5", "face_brow_viewer_right"),
+        ("EYE L / v7", "face_eye_core_viewer_left"),
+        ("EYE R / v7", "face_eye_core_viewer_right"),
+        ("NOSE / v6", "face_nose_line"),
+        ("MOUTH / v6", "face_mouth_upper"),
+    )
+    cell_w, cell_h = 210, 220
+    sheet = Image.new("RGBA", (cell_w * len(active), cell_h + 46), "#161b22")
+    draw = ImageDraw.Draw(sheet)
+    draw.text((12, 13), "ACTIVE FACE SET / brows v5, high-detail eyes v7, compact nose-mouth v6", fill="#e8edf2")
+    for index, (label, part_id) in enumerate(active):
+        image, _ = placed_parts[part_id]
+        x = index * cell_w
+        sheet.alpha_composite(Image.new("RGBA", (cell_w - 12, cell_h - 26), "#27313b"), (x + 6, 40))
+        scale = min((cell_w - 30) / image.width, (cell_h - 68) / image.height)
+        preview = image.resize(
+            (max(1, round(image.width * scale)), max(1, round(image.height * scale))),
+            Image.Resampling.NEAREST,
+        )
+        sheet.alpha_composite(preview, (x + (cell_w - preview.width) // 2, 66 + (cell_h - 92 - preview.height) // 2))
+        draw.text((x + 10, 47), label, fill="#d8e0e7")
+    sheet.save(OUT / "step_02d_active_face_parts_v7.png")
+
+
 def write_head_root_preview(source: Image.Image, placed_parts: dict[str, tuple[Image.Image, tuple[int, int]]]) -> None:
     """Show the locked face/ear root before any hair is promoted."""
     crop = (260, 40, 640, 510)
@@ -304,6 +332,7 @@ def main() -> None:
 
     canvas.save(OUT / "step_03_assembled_candidate.png")
     contact_sheet(contact_parts).save(OUT / "step_02_candidate_review.png")
+    write_active_face_parts_preview(placed_parts)
     write_head_root_preview(source, placed_parts)
     write_head_hair_preview(source, placed_parts)
 
@@ -338,6 +367,7 @@ def main() -> None:
             "head_hair_assembly": (OUT / "step_03c_head_hair_assembly.png").relative_to(ROOT).as_posix(),
             "isolated_face_features": (OUT / "step_02b_isolated_face_features.png").relative_to(ROOT).as_posix(),
             "detailed_face_parts": (OUT / "step_02c_detailed_face_parts.png").relative_to(ROOT).as_posix(),
+            "active_face_parts": (OUT / "step_02d_active_face_parts_v7.png").relative_to(ROOT).as_posix(),
             "detailed_face_placement": (OUT / "step_03d_detailed_face_placement.png").relative_to(ROOT).as_posix(),
             "stage_02_candidate_review": (OUT / "step_02_candidate_review.png").relative_to(ROOT).as_posix(),
             "stage_03_assembled_candidate": (OUT / "step_03_assembled_candidate.png").relative_to(ROOT).as_posix(),
@@ -348,7 +378,9 @@ def main() -> None:
 
     preview_dir = ROOT / "outputs/live2d/fox_mage_reference_first_v1_preview"
     preview_dir.mkdir(parents=True, exist_ok=True)
-    html = """<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Fox Mage Reference-First Preview</title><style>body{margin:0;background:#10151b;color:#e9eef2;font:15px system-ui;padding:20px}h1{margin:0 0 6px}p{color:#aab7c2}.status{color:#f0c674}main{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}section{background:#171d24;padding:12px;border:1px solid #2c3742}img{width:100%;height:auto;background:#252c35;display:block}small{color:#83d6c8}</style><h1>Fox Mage: Reference-First Assembly</h1><p class=\"status\">Stage 3 requires geometry, provenance, and visible-continuity validation before promotion.</p><main><section><h2>0. Detailed Face Placement Audit</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03d_detailed_face_placement.png\"></section><section><h2>0a. Head + Separate Face Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03a_head_root_alignment.png\"></section><section><h2>1. Face Analysis</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_01_face_analysis.png\"></section><section><h2>2. Part Contract</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_part_contract.png\"></section><section><h2>2b. Legacy Face Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02b_isolated_face_features.png\"></section><section><h2>2c. Detailed Face Rig Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02c_detailed_face_parts.png\"></section><section><h2>2. Generated Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_candidate_review.png\"></section><section><h2>3. Source Comparison</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03_source_comparison.png\"></section></main>"""
+    cache = "?face-set=v7"
+    html = """<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Fox Mage Reference-First Preview</title><style>body{margin:0;background:#10151b;color:#e9eef2;font:15px system-ui;padding:20px}h1{margin:0 0 6px}p{color:#aab7c2}.status{color:#f0c674}main{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}section{background:#171d24;padding:12px;border:1px solid #2c3742}img{width:100%;height:auto;background:#252c35;display:block}small{color:#83d6c8}</style><h1>Fox Mage: Reference-First Assembly</h1><p class=\"status\">Stage 3 requires geometry, provenance, and visible-continuity validation before promotion.</p><main><section><h2>0. Active Face Set (v7 / v5 / v6)</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02d_active_face_parts_v7.png\"></section><section><h2>0a. Detailed Face Placement Audit</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03d_detailed_face_placement.png\"></section><section><h2>0b. Head + Separate Face Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03a_head_root_alignment.png\"></section><section><h2>1. Face Analysis</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_01_face_analysis.png\"></section><section><h2>2. Part Contract</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_part_contract.png\"></section><section><h2>2b. Legacy Face Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02b_isolated_face_features.png\"></section><section><h2>2c. Detailed Face Rig Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02c_detailed_face_parts.png\"></section><section><h2>2. Generated Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_candidate_review.png\"></section><section><h2>3. Source Comparison</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03_source_comparison.png\"></section></main>"""
+    html = html.replace('.png\"', '.png' + cache + '\"')
     html = html.replace(
         '<section><h2>2. Part Contract</h2>',
         '<section><h2>1b. Detailed Cheek / Jaw Guide</h2><img src="../../generated/fox_mage/reference_first_v1/step_01b_source_jaw_contour.png"></section><section><h2>2. Part Contract</h2>',
