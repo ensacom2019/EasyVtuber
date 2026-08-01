@@ -107,18 +107,21 @@ PART_SPECS = [
     # These individual assets originate in the newly generated face atlas.
     # Their boxes are measured from the source landmark guide, then placed
     # separately so eye, brow, nose, and mouth can each be rigged.
-    ("face_brow_viewer_left", "face_brow_viewer_left_v3.png", (377, 251, 426, 261), 61),
-    ("face_brow_viewer_right", "face_brow_viewer_right_v3.png", (459, 251, 509, 261), 62),
-    ("face_eye_core_viewer_left", "face_eye_core_viewer_left_v1.png", (389, 275, 423, 294), 63),
-    ("face_eye_core_viewer_right", "face_eye_core_viewer_right_v1.png", (465, 275, 499, 294), 64),
-    ("face_eye_lid_top_viewer_left", "face_eye_lid_top_viewer_left_v1.png", (384, 267, 428, 282), 65),
-    ("face_eye_lid_top_viewer_right", "face_eye_lid_top_viewer_right_v1.png", (460, 267, 504, 282), 66),
-    ("face_eye_lid_bottom_viewer_left", "face_eye_lid_bottom_viewer_left_v1.png", (390, 289, 422, 297), 67),
-    ("face_eye_lid_bottom_viewer_right", "face_eye_lid_bottom_viewer_right_v1.png", (466, 289, 498, 297), 68),
-    ("face_nose_line", "face_nose_line_v1.png", (441, 307, 444, 318), 69),
-    ("face_nose_highlight", "face_nose_highlight_v1.png", (445, 306, 447, 318), 70),
-    ("face_mouth_upper", "face_mouth_upper_v1.png", (427, 324, 460, 331), 71),
-    ("face_mouth_lower", "face_mouth_lower_v1.png", (432, 329, 456, 336), 72),
+    # Facial art uses the measured source bounds directly. Unlike hair, these
+    # small parts must not keep spare padding by aspect-fit scaling: a two-pixel
+    # drift is visible at face zoom and accumulates across the eye stack.
+    ("face_brow_viewer_left", "face_brow_viewer_left_v3.png", (376, 251, 427, 261), 61),
+    ("face_brow_viewer_right", "face_brow_viewer_right_v3.png", (459, 251, 510, 262), 62),
+    ("face_eye_core_viewer_left", "face_eye_core_viewer_left_v1.png", (387, 273, 423, 296), 63),
+    ("face_eye_core_viewer_right", "face_eye_core_viewer_right_v1.png", (465, 273, 501, 295), 64),
+    ("face_eye_lid_top_viewer_left", "face_eye_lid_top_viewer_left_v1.png", (384, 267, 426, 277), 65),
+    ("face_eye_lid_top_viewer_right", "face_eye_lid_top_viewer_right_v1.png", (462, 267, 504, 277), 66),
+    ("face_eye_lid_bottom_viewer_left", "face_eye_lid_bottom_viewer_left_v1.png", (388, 292, 422, 300), 67),
+    ("face_eye_lid_bottom_viewer_right", "face_eye_lid_bottom_viewer_right_v1.png", (466, 291, 500, 299), 68),
+    ("face_nose_line", "face_nose_line_v1.png", (440, 303, 443, 320), 69),
+    ("face_nose_highlight", "face_nose_highlight_v1.png", (444, 303, 446, 320), 70),
+    ("face_mouth_upper", "face_mouth_upper_v1.png", (428, 326, 460, 331), 71),
+    ("face_mouth_lower", "face_mouth_lower_v1.png", (432, 329, 456, 335), 72),
     ("hair_side_viewer_left", "045_046_hair_sides_atlas_v6.png", (298, 220, 378, 505), 80, "left"),
     ("hair_side_viewer_right", "045_046_hair_sides_atlas_v6.png", (510, 220, 590, 505), 81, "right"),
     ("hair_front_fringe", "080_hair_front_fringe_v16.png", (330, 128, 558, 278), 90),
@@ -215,9 +218,16 @@ def crop_visible(path: Path, half: str | None = None) -> Image.Image:
     return image.crop(bbox)
 
 
-def fit_to_box(image: Image.Image, box: tuple[int, int, int, int]) -> tuple[Image.Image, tuple[int, int]]:
+def fit_to_box(
+    image: Image.Image,
+    box: tuple[int, int, int, int],
+    *,
+    exact_bounds: bool = False,
+) -> tuple[Image.Image, tuple[int, int]]:
     x0, y0, x1, y1 = box
     width, height = x1 - x0, y1 - y0
+    if exact_bounds:
+        return image.resize((width, height), Image.Resampling.LANCZOS), (x0, y0)
     scale = min(width / image.width, height / image.height)
     resized = image.resize((max(1, round(image.width * scale)), max(1, round(image.height * scale))), Image.Resampling.LANCZOS)
     x = x0 + (width - resized.width) // 2
@@ -314,7 +324,7 @@ def main() -> None:
         part_id, filename, target, z_order, *optional_half = spec
         part = crop_visible(ALPHA / filename, optional_half[0] if optional_half else None)
         contact_parts.append((part_id, part))
-        placed, xy = fit_to_box(part, target)
+        placed, xy = fit_to_box(part, target, exact_bounds=part_id.startswith("face_"))
         canvas.alpha_composite(placed, xy)
         placed_parts[part_id] = (placed, xy)
         placements.append({
@@ -380,6 +390,7 @@ def main() -> None:
             "head_hair_assembly": (OUT / "step_03c_head_hair_assembly.png").relative_to(ROOT).as_posix(),
             "isolated_face_features": (OUT / "step_02b_isolated_face_features.png").relative_to(ROOT).as_posix(),
             "detailed_face_parts": (OUT / "step_02c_detailed_face_parts.png").relative_to(ROOT).as_posix(),
+            "detailed_face_placement": (OUT / "step_03d_detailed_face_placement.png").relative_to(ROOT).as_posix(),
             "stage_02_candidate_review": (OUT / "step_02_candidate_review.png").relative_to(ROOT).as_posix(),
             "stage_03_assembled_candidate": (OUT / "step_03_assembled_candidate.png").relative_to(ROOT).as_posix(),
             "stage_03_source_comparison": (OUT / "step_03_source_comparison.png").relative_to(ROOT).as_posix(),
@@ -389,7 +400,7 @@ def main() -> None:
 
     preview_dir = ROOT / "outputs/live2d/fox_mage_reference_first_v1_preview"
     preview_dir.mkdir(parents=True, exist_ok=True)
-    html = """<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Fox Mage Reference-First Preview</title><style>body{margin:0;background:#10151b;color:#e9eef2;font:15px system-ui;padding:20px}h1{margin:0 0 6px}p{color:#aab7c2}.status{color:#f0c674}main{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}section{background:#171d24;padding:12px;border:1px solid #2c3742}img{width:100%;height:auto;background:#252c35;display:block}small{color:#83d6c8}</style><h1>Fox Mage: Reference-First Assembly</h1><p class=\"status\">Stage 3 requires geometry, provenance, and visible-continuity validation before promotion.</p><main><section><h2>0. Head + Separate Face Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03a_head_root_alignment.png\"></section><section><h2>1. Face Analysis</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_01_face_analysis.png\"></section><section><h2>2. Part Contract</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_part_contract.png\"></section><section><h2>2b. Legacy Face Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02b_isolated_face_features.png\"></section><section><h2>2c. Detailed Face Rig Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02c_detailed_face_parts.png\"></section><section><h2>2. Generated Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_candidate_review.png\"></section><section><h2>3. Source Comparison</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03_source_comparison.png\"></section></main>"""
+    html = """<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Fox Mage Reference-First Preview</title><style>body{margin:0;background:#10151b;color:#e9eef2;font:15px system-ui;padding:20px}h1{margin:0 0 6px}p{color:#aab7c2}.status{color:#f0c674}main{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}section{background:#171d24;padding:12px;border:1px solid #2c3742}img{width:100%;height:auto;background:#252c35;display:block}small{color:#83d6c8}</style><h1>Fox Mage: Reference-First Assembly</h1><p class=\"status\">Stage 3 requires geometry, provenance, and visible-continuity validation before promotion.</p><main><section><h2>0. Detailed Face Placement Audit</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03d_detailed_face_placement.png\"></section><section><h2>0a. Head + Separate Face Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03a_head_root_alignment.png\"></section><section><h2>1. Face Analysis</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_01_face_analysis.png\"></section><section><h2>2. Part Contract</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_part_contract.png\"></section><section><h2>2b. Legacy Face Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02b_isolated_face_features.png\"></section><section><h2>2c. Detailed Face Rig Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02c_detailed_face_parts.png\"></section><section><h2>2. Generated Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_candidate_review.png\"></section><section><h2>3. Source Comparison</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03_source_comparison.png\"></section></main>"""
     html = html.replace(
         '<section><h2>2. Part Contract</h2>',
         '<section><h2>1b. Detailed Cheek / Jaw Guide</h2><img src="../../generated/fox_mage/reference_first_v1/step_01b_source_jaw_contour.png"></section><section><h2>2. Part Contract</h2>',
