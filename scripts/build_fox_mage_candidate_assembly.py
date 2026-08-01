@@ -64,6 +64,82 @@ HEAD_ROOT_CONTRACT = {
     "ear_root_policy": "separate_non_human_ears_overlap_the_scalp_silhouette",
 }
 
+# This is a construction plan, not an assertion that every artwork candidate
+# is acceptable.  It makes the required rear mass and the missing fringe
+# explicit so assembly cannot silently substitute side locks for back hair.
+HAIR_CONSTRUCTION_CONTRACT = {
+    "$schema": "schemas/hair_construction_contract.schema.json",
+    "archetype": "short_layered_fox_bob",
+    "layers": [
+        {
+            "id": "hair_back",
+            "role": "back_core",
+            "depth": "back",
+            "parent": "HeadRoot",
+            "root_anchor": [443, 151],
+            "ownership": "skull_behind",
+            "underlaps": ["head_face_base", "body_full_attached_neck"],
+            "required": True,
+            "identity_lock": True,
+            "review_state": "candidate_review",
+        },
+        {
+            "id": "hair_crown_connector",
+            "role": "crown_connector",
+            "depth": "front",
+            "parent": "HeadRoot",
+            "root_anchor": [443, 183],
+            "ownership": "forehead_crossing",
+            "underlaps": ["hair_front_fringe"],
+            "required": True,
+            "identity_lock": True,
+            "review_state": "missing_regenerate",
+        },
+        {
+            "id": "hair_front_fringe",
+            "role": "front_bang",
+            "depth": "frontmost",
+            "parent": "HeadRoot",
+            "root_anchor": [443, 183],
+            "ownership": "forehead_crossing",
+            "underlaps": ["hair_side_viewer_left", "hair_side_viewer_right"],
+            "required": True,
+            "identity_lock": True,
+            "review_state": "blocked_regenerate",
+        },
+        {
+            "id": "hair_side_viewer_left",
+            "role": "side_face_frame",
+            "depth": "front",
+            "parent": "HeadRoot",
+            "root_anchor": [354, 229],
+            "ownership": "temple_to_face",
+            "underlaps": ["hair_front_fringe", "body_full_attached_neck"],
+            "required": True,
+            "identity_lock": True,
+            "review_state": "candidate_review",
+        },
+        {
+            "id": "hair_side_viewer_right",
+            "role": "side_face_frame",
+            "depth": "front",
+            "parent": "HeadRoot",
+            "root_anchor": [533, 229],
+            "ownership": "temple_to_face",
+            "underlaps": ["hair_front_fringe", "body_full_attached_neck"],
+            "required": True,
+            "identity_lock": True,
+            "review_state": "candidate_review",
+        },
+    ],
+    "identity_locks": {
+        "parting": "high center part between fox-ear roots with asymmetric wispy fringe",
+        "back_silhouette": "compact jaw-to-upper-neck layered bob behind the ears",
+        "frontier_to_skin": "individual tapered hair-to-forehead tips; brow and lash exclusion",
+        "signature_locks": ["viewer_left fuller temple lock", "viewer_right narrow temple lock"],
+    },
+}
+
 
 PART_SPECS = [
     ("tail", "025_tail.png", (536, 902, 868, 1438), 25),
@@ -113,6 +189,13 @@ PART_SPECS = [
 ]
 
 PART_RIG_METADATA = {
+    "hair_back": {
+        "parent_deformer": "Head",
+        "pivot_policy": "crown_center_with_nape_underlap",
+        "hair_role": "back_core",
+        "depth": "back",
+        "contains_non_human_ear": False,
+    },
     "ear_viewer_left": {
         "parent_deformer": "Head",
         "pivot_policy": "independent_ear_root_viewer_left",
@@ -151,6 +234,20 @@ PART_RIG_METADATA = {
     "face_mouth_upper": {
         "parent_deformer": "Head",
         "pivot_policy": "mouth_upper_center",
+        "contains_non_human_ear": False,
+    },
+    "hair_side_viewer_left": {
+        "parent_deformer": "Head",
+        "pivot_policy": "viewer_left_temple_root",
+        "hair_role": "side_face_frame",
+        "depth": "front",
+        "contains_non_human_ear": False,
+    },
+    "hair_side_viewer_right": {
+        "parent_deformer": "Head",
+        "pivot_policy": "viewer_right_temple_root",
+        "hair_role": "side_face_frame",
+        "depth": "front",
         "contains_non_human_ear": False,
     },
 }
@@ -371,6 +468,7 @@ def main() -> None:
             "body_v7_v8_v11: neck continuity improved but the generated outfit drifted from the locked source silhouette",
             "head_face_v9: fringe occluded the facial features and produced invalid multi-face detection",
         ],
+        "hair_construction_contract": HAIR_CONSTRUCTION_CONTRACT,
         "placements": placements,
         "previews": {
             "head_root_alignment": (OUT / "step_03a_head_root_alignment.png").relative_to(ROOT).as_posix(),
@@ -385,6 +483,9 @@ def main() -> None:
         },
     }
     (OUT / "candidate_part_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    (OUT / "hair_construction_contract.json").write_text(
+        json.dumps(HAIR_CONSTRUCTION_CONTRACT, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
 
     preview_dir = ROOT / "outputs/live2d/fox_mage_reference_first_v1_preview"
     preview_dir.mkdir(parents=True, exist_ok=True)

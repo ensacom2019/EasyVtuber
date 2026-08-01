@@ -55,6 +55,13 @@ They may each contain approved numbered subparts. Do not add detail merely to
 meet a count; add a part only when it has its own root, occlusion role,
 silhouette value, or intended motion.
 
+`hair_back` is not satisfied by a narrow top arch or by the two face-framing
+side locks. It must be a separate skull-back mass that remains visibly
+meaningful when all front/side hair is hidden. When a continuous side lock
+passes behind an ear and then in front of the cheek, use two newly generated
+layers (`side_root` and `side_face_frame`) with the same root contract instead
+of pretending that one flat sprite has both depths.
+
 ### Conditional Slots
 
 Enable only when supported by the source and character template:
@@ -142,6 +149,12 @@ content.
 `hair_back` owns the mass behind the skull, ears, jaw, neck, and body. It may
 provide hidden underlap beneath the head and side hair, but it never contains
 face, ears, clothing, accessories, or background fragments.
+
+Build it as `back_core` first: a complete canopy with crown width, outer
+silhouette, nape coverage, and clean overlap behind the face. Add lower or
+left/right back masses only for a separate silhouette or motion purpose. A
+head-shaped loop that becomes invisible once the head is composited is a
+rejected back-hair candidate, not a valid baseline.
 
 ### Side Hair
 

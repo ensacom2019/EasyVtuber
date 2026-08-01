@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reference-first Live2D hair construction contract",
+  "type": "object",
+  "required": ["archetype", "layers", "identity_locks"],
+  "properties": {
+    "archetype": {"type": "string"},
+    "layers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "role", "depth", "parent", "root_anchor", "ownership", "required"],
+        "properties": {
+          "id": {"type": "string"},
+          "role": {
+            "enum": [
+              "back_core", "back_lower", "crown_connector", "front_bang",
+              "front_signature_lock", "side_root", "side_face_frame",
+              "motion_tip", "ahoge", "tail", "accessory"
+            ]
+          },
+          "depth": {"enum": ["back", "middle", "front", "frontmost"]},
+          "parent": {"enum": ["HeadRoot", "EarLeft", "EarRight", "AccessoryRoot"]},
+          "root_anchor": {
+            "type": "array",
+            "items": {"type": "number"},
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "ownership": {
+            "enum": ["skull_behind", "nape_underlap", "forehead_crossing", "temple_to_face", "silhouette_tip", "decorative"]
+          },
+          "underlaps": {"type": "array", "items": {"type": "string"}},
+          "required": {"type": "boolean"},
+          "identity_lock": {"type": "boolean"}
+        }
+      }
+    },
+    "identity_locks": {
+      "type": "object",
+      "required": ["parting", "back_silhouette", "frontier_to_skin"],
+      "properties": {
+        "parting": {"type": "string"},
+        "back_silhouette": {"type": "string"},
+        "frontier_to_skin": {"type": "string"},
+        "signature_locks": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"archetype": {"const": "short_bob"}}},
+      "then": {
+        "properties": {
+          "layers": {
+            "contains": {"properties": {"role": {"const": "back_core"}, "required": {"const": true}}}
+          }
+        }
+      }
+    }
+  ]
+}
