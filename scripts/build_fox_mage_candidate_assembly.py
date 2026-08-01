@@ -79,7 +79,7 @@ PART_SPECS = [
     # Source-followed head-hair geometry.  The back mass must remain visible
     # outside the independently layered fox ears, rather than collapsing into
     # a narrow arch between them.
-    ("hair_back", "010_hair_back_v7.png", (291, 111, 598, 394), 40),
+    ("hair_back", "010_hair_back_v8.png", (286, 108, 604, 402), 40),
     # Skin base owns face contour plus immutable skin rendering: cheek blush
     # and soft nose-plane shading. Fox ears and movable facial features stay
     # separate.
