@@ -52,6 +52,28 @@ HEAD_ROOT_ORDER = (
     "face_mouth_upper",
     "face_mouth_lower",
 )
+HEAD_HAIR_ORDER = (
+    "body_full_attached_neck",
+    "hair_back",
+    "ear_viewer_left",
+    "ear_viewer_right",
+    "head_face_base",
+    "face_brow_viewer_left",
+    "face_brow_viewer_right",
+    "face_eye_core_viewer_left",
+    "face_eye_core_viewer_right",
+    "face_eye_lid_top_viewer_left",
+    "face_eye_lid_top_viewer_right",
+    "face_eye_lid_bottom_viewer_left",
+    "face_eye_lid_bottom_viewer_right",
+    "face_nose_line",
+    "face_nose_highlight",
+    "face_mouth_upper",
+    "face_mouth_lower",
+    "hair_side_viewer_left",
+    "hair_side_viewer_right",
+    "hair_front_fringe",
+)
 HEAD_ROOT_CONTRACT = {
     "eye_midpoint": [444.023, 286.33],
     "eye_span": 75.862,
@@ -256,6 +278,30 @@ def write_head_root_preview(source: Image.Image, placed_parts: dict[str, tuple[I
     )
 
 
+def write_head_hair_preview(source: Image.Image, placed_parts: dict[str, tuple[Image.Image, tuple[int, int]]]) -> None:
+    """Show all current head and hair candidates in their actual z-order."""
+    crop = (260, 40, 640, 510)
+    x0, y0, x1, y1 = crop
+    reference = source.crop(crop)
+    candidate = Image.new("RGBA", source.size, (0, 0, 0, 0))
+    for part_id in HEAD_HAIR_ORDER:
+        image, xy = placed_parts[part_id]
+        candidate.alpha_composite(image, xy)
+    candidate_crop = candidate.crop(crop)
+    candidate_background = Image.new("RGBA", candidate_crop.size, "#f8f5f0")
+    candidate_background.alpha_composite(candidate_crop)
+    scale = 2
+    left = reference.resize((reference.width * scale, reference.height * scale), Image.Resampling.LANCZOS)
+    right = candidate_background.resize(left.size, Image.Resampling.LANCZOS)
+    board = Image.new("RGBA", (left.width * 2, left.height + 40), "#161b22")
+    board.alpha_composite(left, (0, 40))
+    board.alpha_composite(right, (left.width, 40))
+    draw = ImageDraw.Draw(board)
+    draw.text((12, 12), "SOURCE / HEAD + HAIR REFERENCE", fill="#f1f4f6")
+    draw.text((left.width + 12, 12), "CANDIDATE HEAD + FACE PARTS + HAIR / ART QUALITY BLOCKED", fill="#f0c674")
+    board.save(OUT / "step_03c_head_hair_assembly.png")
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     source = Image.open(SOURCE).convert("RGBA")
@@ -301,6 +347,7 @@ def main() -> None:
     canvas.save(OUT / "step_03_assembled_candidate.png")
     contact_sheet(contact_parts).save(OUT / "step_02_candidate_review.png")
     write_head_root_preview(source, placed_parts)
+    write_head_hair_preview(source, placed_parts)
 
     scale = 0.42
     left = source.resize((round(source.width * scale), round(source.height * scale)), Image.Resampling.LANCZOS)
@@ -330,6 +377,7 @@ def main() -> None:
         "placements": placements,
         "previews": {
             "head_root_alignment": (OUT / "step_03a_head_root_alignment.png").relative_to(ROOT).as_posix(),
+            "head_hair_assembly": (OUT / "step_03c_head_hair_assembly.png").relative_to(ROOT).as_posix(),
             "isolated_face_features": (OUT / "step_02b_isolated_face_features.png").relative_to(ROOT).as_posix(),
             "detailed_face_parts": (OUT / "step_02c_detailed_face_parts.png").relative_to(ROOT).as_posix(),
             "stage_02_candidate_review": (OUT / "step_02_candidate_review.png").relative_to(ROOT).as_posix(),
@@ -347,7 +395,7 @@ def main() -> None:
         '<section><h2>1b. Detailed Cheek / Jaw Guide</h2><img src="../../generated/fox_mage/reference_first_v1/step_01b_source_jaw_contour.png"></section><section><h2>2. Part Contract</h2>',
     ).replace(
         '</section></main>',
-        '</section><section><h2>3b. Head / Jaw Geometry</h2><img src="../../generated/fox_mage/reference_first_v1/step_03b_head_jaw_alignment.png"></section></main>',
+        '</section><section><h2>3b. Head / Jaw Geometry</h2><img src="../../generated/fox_mage/reference_first_v1/step_03b_head_jaw_alignment.png"></section><section><h2>3c. Head + Hair Placement</h2><img src="../../generated/fox_mage/reference_first_v1/step_03c_head_hair_assembly.png"></section></main>',
         1,
     )
     (preview_dir / "index.html").write_text(html, encoding="utf-8")
