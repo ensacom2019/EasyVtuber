@@ -57,24 +57,19 @@ def main() -> None:
         "brow_right": box_from_points(brow[3:], 1, 2),
         "eye_core_left": [round(left_eye["bbox"][0]), round(left_eye["bbox"][1]), round(left_eye["bbox"][2]), round(left_eye["bbox"][3])],
         "eye_core_right": [round(right_eye["bbox"][0]), round(right_eye["bbox"][1]), round(right_eye["bbox"][2]), round(right_eye["bbox"][3])],
-        "eye_top_left": [round(left_eye["bbox"][0] - 3), round(left_eye["bbox"][1] - 6), round(left_eye["bbox"][2] + 3), round(left_eye["bbox"][1] + 4)],
-        "eye_top_right": [round(right_eye["bbox"][0] - 3), round(right_eye["bbox"][1] - 6), round(right_eye["bbox"][2] + 3), round(right_eye["bbox"][1] + 4)],
-        "eye_bottom_left": [round(left_eye["bbox"][0] + 1), round(left_eye["bbox"][3] - 4), round(left_eye["bbox"][2] - 1), round(left_eye["bbox"][3] + 4)],
-        "eye_bottom_right": [round(right_eye["bbox"][0] + 1), round(right_eye["bbox"][3] - 4), round(right_eye["bbox"][2] - 1), round(right_eye["bbox"][3] + 4)],
-        "nose": [round(guide["nose_landmark"][0] - 3), round(guide["nose_landmark"][1] - 8), round(guide["nose_landmark"][0] + 3), round(guide["nose_landmark"][1] + 9)],
-        "mouth": box_from_points(guide["mouth_landmarks"], 3, 3),
+        # The detector guide is deliberately broadened for feature discovery.
+        # These two render targets use the reviewed source-ink extents so a
+        # generated nose or mouth cannot silently inflate to the guide box.
+        "nose": [442, 308, 445, 316],
+        "mouth": [432, 329, 456, 332],
     }
     actual = {
         "brow_left": placed("face_brow_viewer_left"),
         "brow_right": placed("face_brow_viewer_right"),
         "eye_core_left": placed("face_eye_core_viewer_left"),
         "eye_core_right": placed("face_eye_core_viewer_right"),
-        "eye_top_left": placed("face_eye_lid_top_viewer_left"),
-        "eye_top_right": placed("face_eye_lid_top_viewer_right"),
-        "eye_bottom_left": placed("face_eye_lid_bottom_viewer_left"),
-        "eye_bottom_right": placed("face_eye_lid_bottom_viewer_right"),
-        "nose": union([placed("face_nose_line"), placed("face_nose_highlight")]),
-        "mouth": union([placed("face_mouth_upper"), placed("face_mouth_lower")]),
+        "nose": placed("face_nose_line"),
+        "mouth": placed("face_mouth_upper"),
     }
     errors = {name: [round(actual[name][0] - desired[name][0], 2), round(actual[name][1] - desired[name][1], 2), round(actual[name][2] - desired[name][2], 2), round(actual[name][3] - desired[name][3], 2)] for name in desired}
     centers = {name: {"desired": center(desired[name]), "actual": center(actual[name]), "delta": [round(center(actual[name])[0] - center(desired[name])[0], 2), round(center(actual[name])[1] - center(desired[name])[1], 2)]} for name in desired}

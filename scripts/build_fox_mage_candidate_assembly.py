@@ -26,14 +26,8 @@ HEAD_ROOT_IDS = {
     "face_brow_viewer_right",
     "face_eye_core_viewer_left",
     "face_eye_core_viewer_right",
-    "face_eye_lid_top_viewer_left",
-    "face_eye_lid_top_viewer_right",
-    "face_eye_lid_bottom_viewer_left",
-    "face_eye_lid_bottom_viewer_right",
     "face_nose_line",
-    "face_nose_highlight",
     "face_mouth_upper",
-    "face_mouth_lower",
 }
 HEAD_ROOT_ORDER = (
     "head_face_base",
@@ -43,14 +37,8 @@ HEAD_ROOT_ORDER = (
     "face_brow_viewer_right",
     "face_eye_core_viewer_left",
     "face_eye_core_viewer_right",
-    "face_eye_lid_top_viewer_left",
-    "face_eye_lid_top_viewer_right",
-    "face_eye_lid_bottom_viewer_left",
-    "face_eye_lid_bottom_viewer_right",
     "face_nose_line",
-    "face_nose_highlight",
     "face_mouth_upper",
-    "face_mouth_lower",
 )
 HEAD_HAIR_ORDER = (
     "body_full_attached_neck",
@@ -62,14 +50,8 @@ HEAD_HAIR_ORDER = (
     "face_brow_viewer_right",
     "face_eye_core_viewer_left",
     "face_eye_core_viewer_right",
-    "face_eye_lid_top_viewer_left",
-    "face_eye_lid_top_viewer_right",
-    "face_eye_lid_bottom_viewer_left",
-    "face_eye_lid_bottom_viewer_right",
     "face_nose_line",
-    "face_nose_highlight",
     "face_mouth_upper",
-    "face_mouth_lower",
     "hair_side_viewer_left",
     "hair_side_viewer_right",
     "hair_front_fringe",
@@ -110,18 +92,14 @@ PART_SPECS = [
     # Facial art uses the measured source bounds directly. Unlike hair, these
     # small parts must not keep spare padding by aspect-fit scaling: a two-pixel
     # drift is visible at face zoom and accumulates across the eye stack.
-    ("face_brow_viewer_left", "face_brow_viewer_left_v3.png", (376, 251, 427, 261), 61),
-    ("face_brow_viewer_right", "face_brow_viewer_right_v3.png", (459, 251, 510, 262), 62),
-    ("face_eye_core_viewer_left", "face_eye_core_viewer_left_v1.png", (387, 273, 423, 296), 63),
-    ("face_eye_core_viewer_right", "face_eye_core_viewer_right_v1.png", (465, 273, 501, 295), 64),
-    ("face_eye_lid_top_viewer_left", "face_eye_lid_top_viewer_left_v1.png", (384, 267, 426, 277), 65),
-    ("face_eye_lid_top_viewer_right", "face_eye_lid_top_viewer_right_v1.png", (462, 267, 504, 277), 66),
-    ("face_eye_lid_bottom_viewer_left", "face_eye_lid_bottom_viewer_left_v1.png", (388, 292, 422, 300), 67),
-    ("face_eye_lid_bottom_viewer_right", "face_eye_lid_bottom_viewer_right_v1.png", (466, 291, 500, 299), 68),
-    ("face_nose_line", "face_nose_line_v1.png", (440, 303, 443, 320), 69),
-    ("face_nose_highlight", "face_nose_highlight_v1.png", (444, 303, 446, 320), 70),
-    ("face_mouth_upper", "face_mouth_upper_v1.png", (428, 326, 460, 331), 71),
-    ("face_mouth_lower", "face_mouth_lower_v1.png", (432, 329, 456, 335), 72),
+    ("face_brow_viewer_left", "face_brow_viewer_left_v5.png", (376, 251, 427, 261), 61),
+    ("face_brow_viewer_right", "face_brow_viewer_right_v5.png", (459, 251, 510, 262), 62),
+    # Static open eyes include their upper lids. Blinking lids will be a
+    # separate next-stage generation from this same guide, not reused v1 art.
+    ("face_eye_core_viewer_left", "face_eye_core_viewer_left_v5.png", (387, 273, 423, 296), 63),
+    ("face_eye_core_viewer_right", "face_eye_core_viewer_right_v5.png", (465, 273, 501, 295), 64),
+    ("face_nose_line", "face_nose_line_v6.png", (442, 308, 445, 316), 69),
+    ("face_mouth_upper", "face_mouth_upper_v6.png", (432, 329, 456, 332), 71),
     ("hair_side_viewer_left", "045_046_hair_sides_atlas_v6.png", (298, 220, 378, 505), 80, "left"),
     ("hair_side_viewer_right", "045_046_hair_sides_atlas_v6.png", (510, 220, 590, 505), 81, "right"),
     ("hair_front_fringe", "080_hair_front_fringe_v16.png", (330, 128, 558, 278), 90),
@@ -163,44 +141,14 @@ PART_RIG_METADATA = {
         "pivot_policy": "eye_core_center",
         "contains_non_human_ear": False,
     },
-    "face_eye_lid_top_viewer_left": {
-        "parent_deformer": "Head",
-        "pivot_policy": "eye_top_lid_root",
-        "contains_non_human_ear": False,
-    },
-    "face_eye_lid_top_viewer_right": {
-        "parent_deformer": "Head",
-        "pivot_policy": "eye_top_lid_root",
-        "contains_non_human_ear": False,
-    },
-    "face_eye_lid_bottom_viewer_left": {
-        "parent_deformer": "Head",
-        "pivot_policy": "eye_bottom_lid_root",
-        "contains_non_human_ear": False,
-    },
-    "face_eye_lid_bottom_viewer_right": {
-        "parent_deformer": "Head",
-        "pivot_policy": "eye_bottom_lid_root",
-        "contains_non_human_ear": False,
-    },
     "face_nose_line": {
         "parent_deformer": "Head",
         "pivot_policy": "nose_line_anchor",
         "contains_non_human_ear": False,
     },
-    "face_nose_highlight": {
-        "parent_deformer": "Head",
-        "pivot_policy": "nose_highlight_anchor",
-        "contains_non_human_ear": False,
-    },
     "face_mouth_upper": {
         "parent_deformer": "Head",
         "pivot_policy": "mouth_upper_center",
-        "contains_non_human_ear": False,
-    },
-    "face_mouth_lower": {
-        "parent_deformer": "Head",
-        "pivot_policy": "mouth_lower_center",
         "contains_non_human_ear": False,
     },
 }
