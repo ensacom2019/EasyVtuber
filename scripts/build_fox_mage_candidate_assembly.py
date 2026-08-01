@@ -76,7 +76,10 @@ PART_SPECS = [
     ("body_full_attached_neck", "020_body_full_attached_neck.png", (51, 291, 754, 1734), 30),
     # The current hair layers are all new generated assets.  The previous
     # whole-head hair candidates stay rejected and are never placed again.
-    ("hair_back", "010_hair_back_v7.png", (319, 98, 569, 341), 40),
+    # Source-followed head-hair geometry.  The back mass must remain visible
+    # outside the independently layered fox ears, rather than collapsing into
+    # a narrow arch between them.
+    ("hair_back", "010_hair_back_v7.png", (291, 111, 598, 394), 40),
     # Skin base owns face contour plus immutable skin rendering: cheek blush
     # and soft nose-plane shading. Fox ears and movable facial features stay
     # separate.
@@ -99,8 +102,11 @@ PART_SPECS = [
     # v7 is a fresh two-cell generated atlas.  The locks are deliberately
     # placed from their temple roots, then left to overlap the cloak below;
     # they are not shortened to a face-shaped crop.
-    ("hair_side_viewer_left", "045_046_hair_sides_pair_v7.png", (314, 207, 390, 500), 80, "left"),
-    ("hair_side_viewer_right", "045_046_hair_sides_pair_v7.png", (498, 207, 574, 500), 81, "right"),
+    # The lock roots are measured at the temple just below each ear base.
+    # They then sit in front of the face/ear stack, matching the reference's
+    # face-framing depth rather than floating beside the head silhouette.
+    ("hair_side_viewer_left", "045_046_hair_sides_pair_v7.png", (332, 229, 377, 482), 80, "left"),
+    ("hair_side_viewer_right", "045_046_hair_sides_pair_v7.png", (511, 229, 556, 482), 81, "right"),
     # No front fringe is promoted: every current candidate replaces the
     # reference's asymmetric parting with a symmetric wig.  It remains a
     # recorded rejection rather than being hidden behind an incorrect layer.
