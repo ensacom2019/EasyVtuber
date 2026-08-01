@@ -51,7 +51,6 @@ HEAD_HAIR_ORDER = (
     "face_mouth_upper",
     "hair_side_viewer_left",
     "hair_side_viewer_right",
-    "hair_front_fringe",
 )
 HEAD_ROOT_CONTRACT = {
     "eye_midpoint": [444.023, 286.33],
@@ -97,9 +96,14 @@ PART_SPECS = [
     ("face_eye_core_viewer_left", "face_eye_core_viewer_left_v7.png", (385, 272, 425, 297), 63),
     ("face_eye_core_viewer_right", "face_eye_core_viewer_right_v7.png", (463, 272, 503, 296), 64),
     ("face_mouth_upper", "face_mouth_upper_v8.png", (430, 327, 458, 334), 71),
-    ("hair_side_viewer_left", "045_046_hair_sides_atlas_v6.png", (298, 220, 378, 505), 80, "left"),
-    ("hair_side_viewer_right", "045_046_hair_sides_atlas_v6.png", (510, 220, 590, 505), 81, "right"),
-    ("hair_front_fringe", "080_hair_front_fringe_v16.png", (324, 116, 564, 298), 90),
+    # v7 is a fresh two-cell generated atlas.  The locks are deliberately
+    # placed from their temple roots, then left to overlap the cloak below;
+    # they are not shortened to a face-shaped crop.
+    ("hair_side_viewer_left", "045_046_hair_sides_pair_v7.png", (314, 207, 390, 500), 80, "left"),
+    ("hair_side_viewer_right", "045_046_hair_sides_pair_v7.png", (498, 207, 574, 500), 81, "right"),
+    # No front fringe is promoted: every current candidate replaces the
+    # reference's asymmetric parting with a symmetric wig.  It remains a
+    # recorded rejection rather than being hidden behind an incorrect layer.
 ]
 
 PART_RIG_METADATA = {
@@ -276,7 +280,7 @@ def write_head_hair_preview(source: Image.Image, placed_parts: dict[str, tuple[I
     board.alpha_composite(right, (left.width, 40))
     draw = ImageDraw.Draw(board)
     draw.text((12, 12), "SOURCE / HEAD + HAIR REFERENCE", fill="#f1f4f6")
-    draw.text((left.width + 12, 12), "CANDIDATE HEAD + FACE PARTS + HAIR / ART QUALITY BLOCKED", fill="#f0c674")
+    draw.text((left.width + 12, 12), "HEAD + BACK/SIDE HAIR / FRONT FRINGE BLOCKED", fill="#f0c674")
     board.save(OUT / "step_03c_head_hair_assembly.png")
 
 
