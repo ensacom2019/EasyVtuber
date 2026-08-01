@@ -55,13 +55,16 @@ def main() -> None:
     desired = {
         "brow_left": box_from_points(brow[:3], 1, 2),
         "brow_right": box_from_points(brow[3:], 1, 2),
-        "eye_core_left": [round(left_eye["bbox"][0]), round(left_eye["bbox"][1]), round(left_eye["bbox"][2]), round(left_eye["bbox"][3])],
-        "eye_core_right": [round(right_eye["bbox"][0]), round(right_eye["bbox"][1]), round(right_eye["bbox"][2]), round(right_eye["bbox"][3])],
+        # User-reviewed expressive fit: the detector box is slightly too
+        # conservative for the visible anime eye mass, so this expands it
+        # around its source-tracked center without changing eye level.
+        "eye_core_left": [385, 272, 425, 297],
+        "eye_core_right": [463, 272, 503, 296],
         # The detector guide is deliberately broadened for feature discovery.
         # These two render targets use the reviewed source-ink extents so a
         # generated nose or mouth cannot silently inflate to the guide box.
-        "nose": [442, 308, 445, 316],
-        "mouth": [432, 329, 456, 332],
+        "nose": [442, 309, 444, 315],
+        "mouth": [430, 327, 458, 334],
     }
     actual = {
         "brow_left": placed("face_brow_viewer_left"),

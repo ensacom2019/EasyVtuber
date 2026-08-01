@@ -39,6 +39,13 @@ SPECS = (
         ("face_eye_core_viewer_left_v7.png", (164, 120, 362, 230)),
         ("face_eye_core_viewer_right_v7.png", (1009, 120, 363, 230)),
     ]),
+    ("059_mouth_atlas_v8.png", [
+        ("face_mouth_upper_v8.png", (699, 494, 133, 26)),
+    ]),
+    ("060_blush_atlas_v1.png", [
+        ("face_blush_viewer_left_v1.png", (320, 373, 192, 115)),
+        ("face_blush_viewer_right_v1.png", (1266, 375, 192, 112)),
+    ]),
 )
 
 
