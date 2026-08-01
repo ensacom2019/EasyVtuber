@@ -20,28 +20,22 @@ ALPHA = OUT / "step_02_candidates/alpha"
 
 HEAD_ROOT_IDS = {
     "head_face_base",
-    "face_blush_viewer_left",
-    "face_blush_viewer_right",
     "ear_viewer_left",
     "ear_viewer_right",
     "face_brow_viewer_left",
     "face_brow_viewer_right",
     "face_eye_core_viewer_left",
     "face_eye_core_viewer_right",
-    "face_nose_line",
     "face_mouth_upper",
 }
 HEAD_ROOT_ORDER = (
     "head_face_base",
-    "face_blush_viewer_left",
-    "face_blush_viewer_right",
     "ear_viewer_left",
     "ear_viewer_right",
     "face_brow_viewer_left",
     "face_brow_viewer_right",
     "face_eye_core_viewer_left",
     "face_eye_core_viewer_right",
-    "face_nose_line",
     "face_mouth_upper",
 )
 HEAD_HAIR_ORDER = (
@@ -50,13 +44,10 @@ HEAD_HAIR_ORDER = (
     "ear_viewer_left",
     "ear_viewer_right",
     "head_face_base",
-    "face_blush_viewer_left",
-    "face_blush_viewer_right",
     "face_brow_viewer_left",
     "face_brow_viewer_right",
     "face_eye_core_viewer_left",
     "face_eye_core_viewer_right",
-    "face_nose_line",
     "face_mouth_upper",
     "hair_side_viewer_left",
     "hair_side_viewer_right",
@@ -87,26 +78,24 @@ PART_SPECS = [
     # The current hair layers are all new generated assets.  The previous
     # whole-head hair candidates stay rejected and are never placed again.
     ("hair_back", "010_hair_back_v7.png", (319, 98, 569, 341), 40),
-    # Blank skin silhouette; human ears and every facial feature are excluded.
-    # The target is fitted to the separately validated cheek/jaw trace.
+    # Skin base owns face contour plus immutable skin rendering: cheek blush
+    # and soft nose-plane shading. Fox ears and movable facial features stay
+    # separate.
     ("ear_viewer_left", "015_016_ears_pair_atlas.png", (295, 48, 439, 226), 45, "left"),
     ("ear_viewer_right", "015_016_ears_pair_atlas.png", (450, 48, 594, 226), 46, "right"),
-    ("head_face_base", "030_head_face_base_blank_v14.png", (377, 184, 510, 364), 50),
+    ("head_face_base", "062_head_face_base_v16.png", (377, 184, 510, 364), 50),
     # These individual assets originate in the newly generated face atlas.
     # Their boxes are measured from the source landmark guide, then placed
     # separately so eye, brow, nose, and mouth can each be rigged.
     # Facial art uses the measured source bounds directly. Unlike hair, these
     # small parts must not keep spare padding by aspect-fit scaling: a two-pixel
     # drift is visible at face zoom and accumulates across the eye stack.
-    ("face_blush_viewer_left", "face_blush_viewer_left_v1.png", (377, 299, 401, 313), 59),
-    ("face_blush_viewer_right", "face_blush_viewer_right_v1.png", (487, 299, 511, 313), 60),
     ("face_brow_viewer_left", "face_brow_viewer_left_v5.png", (376, 251, 427, 261), 61),
     ("face_brow_viewer_right", "face_brow_viewer_right_v5.png", (459, 251, 510, 262), 62),
     # Static open eyes include their upper lids. Blinking lids will be a
     # separate next-stage generation from this same guide, not reused v1 art.
     ("face_eye_core_viewer_left", "face_eye_core_viewer_left_v7.png", (385, 272, 425, 297), 63),
     ("face_eye_core_viewer_right", "face_eye_core_viewer_right_v7.png", (463, 272, 503, 296), 64),
-    ("face_nose_line", "face_nose_line_v6.png", (442, 309, 444, 315), 69),
     ("face_mouth_upper", "face_mouth_upper_v8.png", (430, 327, 458, 334), 71),
     ("hair_side_viewer_left", "045_046_hair_sides_atlas_v6.png", (298, 220, 378, 505), 80, "left"),
     ("hair_side_viewer_right", "045_046_hair_sides_atlas_v6.png", (510, 220, 590, 505), 81, "right"),
@@ -129,16 +118,6 @@ PART_RIG_METADATA = {
         "pivot_policy": "reviewed_head_center",
         "contains_non_human_ear": False,
     },
-    "face_blush_viewer_left": {
-        "parent_deformer": "Head",
-        "pivot_policy": "left_cheek_anchor",
-        "contains_non_human_ear": False,
-    },
-    "face_blush_viewer_right": {
-        "parent_deformer": "Head",
-        "pivot_policy": "right_cheek_anchor",
-        "contains_non_human_ear": False,
-    },
     "face_brow_viewer_left": {
         "parent_deformer": "Head",
         "pivot_policy": "brow_midpoint",
@@ -157,11 +136,6 @@ PART_RIG_METADATA = {
     "face_eye_core_viewer_right": {
         "parent_deformer": "Head",
         "pivot_policy": "eye_core_center",
-        "contains_non_human_ear": False,
-    },
-    "face_nose_line": {
-        "parent_deformer": "Head",
-        "pivot_policy": "nose_line_anchor",
         "contains_non_human_ear": False,
     },
     "face_mouth_upper": {
@@ -223,19 +197,17 @@ def contact_sheet(parts: list[tuple[str, Image.Image]]) -> Image.Image:
 def write_active_face_parts_preview(placed_parts: dict[str, tuple[Image.Image, tuple[int, int]]]) -> None:
     """Make the active face art and version selection visible at a glance."""
     active = (
-        ("BLUSH L / v1", "face_blush_viewer_left"),
-        ("BLUSH R / v1", "face_blush_viewer_right"),
+        ("SKIN + BLUSH / v16", "head_face_base"),
         ("BROW L / v5", "face_brow_viewer_left"),
         ("BROW R / v5", "face_brow_viewer_right"),
         ("EYE L / v7", "face_eye_core_viewer_left"),
         ("EYE R / v7", "face_eye_core_viewer_right"),
-        ("NOSE / v6", "face_nose_line"),
         ("MOUTH / v8", "face_mouth_upper"),
     )
     cell_w, cell_h = 180, 220
     sheet = Image.new("RGBA", (cell_w * len(active), cell_h + 46), "#161b22")
     draw = ImageDraw.Draw(sheet)
-    draw.text((12, 13), "ACTIVE FACE SET / blush v1, brows v5, high-detail eyes v7, small nose v6, shaded mouth v8", fill="#e8edf2")
+    draw.text((12, 13), "ACTIVE FACE SET / skin base v16 has baked blush + nose shade; brows v5, high-detail eyes v7, shaded mouth v8", fill="#e8edf2")
     for index, (label, part_id) in enumerate(active):
         image, _ = placed_parts[part_id]
         x = index * cell_w
@@ -320,7 +292,15 @@ def main() -> None:
         part_id, filename, target, z_order, *optional_half = spec
         part = crop_visible(ALPHA / filename, optional_half[0] if optional_half else None)
         contact_parts.append((part_id, part))
-        placed, xy = fit_to_box(part, target, exact_bounds=part_id.startswith("face_"))
+        # The reviewed head/cheek contour is a locked full-face contract. It
+        # must use its measured bounds just like small facial overlays; aspect
+        # fitting the source atlas would shrink the jaw and detach it from the
+        # neck axis.
+        placed, xy = fit_to_box(
+            part,
+            target,
+            exact_bounds=part_id.startswith("face_") or part_id == "head_face_base",
+        )
         canvas.alpha_composite(placed, xy)
         placed_parts[part_id] = (placed, xy)
         placements.append({
@@ -398,7 +378,7 @@ def main() -> None:
 
     preview_dir = ROOT / "outputs/live2d/fox_mage_reference_first_v1_preview"
     preview_dir.mkdir(parents=True, exist_ok=True)
-    cache = "?face-set=v8"
+    cache = "?face-set=v16"
     html = """<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Fox Mage Reference-First Preview</title><style>body{margin:0;background:#10151b;color:#e9eef2;font:15px system-ui;padding:20px}h1{margin:0 0 6px}p{color:#aab7c2}.status{color:#f0c674}main{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}section{background:#171d24;padding:12px;border:1px solid #2c3742}img{width:100%;height:auto;background:#252c35;display:block}small{color:#83d6c8}</style><h1>Fox Mage: Reference-First Assembly</h1><p class=\"status\">Stage 3 requires geometry, provenance, and visible-continuity validation before promotion.</p><main><section><h2>0. Active Face Set (v7 / v5 / v6)</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02d_active_face_parts_v7.png\"></section><section><h2>0a. Detailed Face Placement Audit</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03d_detailed_face_placement.png\"></section><section><h2>0b. Head + Separate Face Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03a_head_root_alignment.png\"></section><section><h2>1. Face Analysis</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_01_face_analysis.png\"></section><section><h2>2. Part Contract</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_part_contract.png\"></section><section><h2>2b. Legacy Face Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02b_isolated_face_features.png\"></section><section><h2>2c. Detailed Face Rig Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02c_detailed_face_parts.png\"></section><section><h2>2. Generated Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_candidate_review.png\"></section><section><h2>3. Source Comparison</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03_source_comparison.png\"></section></main>"""
     html = html.replace('.png\"', '.png' + cache + '\"')
     html = html.replace(

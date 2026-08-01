@@ -63,7 +63,6 @@ def main() -> None:
         # The detector guide is deliberately broadened for feature discovery.
         # These two render targets use the reviewed source-ink extents so a
         # generated nose or mouth cannot silently inflate to the guide box.
-        "nose": [442, 309, 444, 315],
         "mouth": [430, 327, 458, 334],
     }
     actual = {
@@ -71,7 +70,6 @@ def main() -> None:
         "brow_right": placed("face_brow_viewer_right"),
         "eye_core_left": placed("face_eye_core_viewer_left"),
         "eye_core_right": placed("face_eye_core_viewer_right"),
-        "nose": placed("face_nose_line"),
         "mouth": placed("face_mouth_upper"),
     }
     errors = {name: [round(actual[name][0] - desired[name][0], 2), round(actual[name][1] - desired[name][1], 2), round(actual[name][2] - desired[name][2], 2), round(actual[name][3] - desired[name][3], 2)] for name in desired}
