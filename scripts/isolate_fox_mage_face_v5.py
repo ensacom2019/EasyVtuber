@@ -32,6 +32,13 @@ SPECS = (
         ("face_nose_line_v6.png", (765, 450, 6, 18)),
         ("face_mouth_upper_v6.png", (705, 550, 126, 13)),
     ]),
+    # v7 was selected from the high-detail pair for its iris texture and
+    # continuous eye/lid silhouette. Brows and nose/mouth keep the smaller
+    # reviewed v5/v6 candidates.
+    ("058_face_detail_atlas_v7.png", [
+        ("face_eye_core_viewer_left_v7.png", (164, 120, 362, 230)),
+        ("face_eye_core_viewer_right_v7.png", (1009, 120, 363, 230)),
+    ]),
 )
 
 
@@ -46,7 +53,7 @@ def main() -> None:
                 min(atlas.height, y + height + PADDING),
             )
             atlas.crop(box).save(ALPHA / destination_name)
-    print("Wrote generated v5 eye/brow and v6 nose/mouth rig parts")
+    print("Wrote reviewed generated facial rig parts")
 
 
 if __name__ == "__main__":

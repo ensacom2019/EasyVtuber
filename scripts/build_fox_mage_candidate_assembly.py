@@ -96,8 +96,8 @@ PART_SPECS = [
     ("face_brow_viewer_right", "face_brow_viewer_right_v5.png", (459, 251, 510, 262), 62),
     # Static open eyes include their upper lids. Blinking lids will be a
     # separate next-stage generation from this same guide, not reused v1 art.
-    ("face_eye_core_viewer_left", "face_eye_core_viewer_left_v5.png", (387, 273, 423, 296), 63),
-    ("face_eye_core_viewer_right", "face_eye_core_viewer_right_v5.png", (465, 273, 501, 295), 64),
+    ("face_eye_core_viewer_left", "face_eye_core_viewer_left_v7.png", (387, 273, 423, 296), 63),
+    ("face_eye_core_viewer_right", "face_eye_core_viewer_right_v7.png", (465, 273, 501, 295), 64),
     ("face_nose_line", "face_nose_line_v6.png", (442, 308, 445, 316), 69),
     ("face_mouth_upper", "face_mouth_upper_v6.png", (432, 329, 456, 332), 71),
     ("hair_side_viewer_left", "045_046_hair_sides_atlas_v6.png", (298, 220, 378, 505), 80, "left"),
