@@ -192,8 +192,10 @@ PART_SPECS = [
     # the two masses describe one head instead of two nested wigs.
     # Sideburn roots begin beside the temple/ear line, not at the outside
     # crown. Their lower tips stop at the reference's jaw-to-collar zone.
-    ("hair_side_viewer_left", "090_hair_side_single_v10.png", (330, 270, 382, 480), 75, "mirror"),
-    ("hair_side_viewer_right", "090_hair_side_single_v10.png", (505, 270, 557, 480), 76),
+    # These are sideburn locks: they sit immediately beside the cheek/jaw,
+    # not on the outside hair silhouette.
+    ("hair_side_viewer_left", "090_hair_side_single_v10.png", (354, 270, 406, 480), 75, "mirror"),
+    ("hair_side_viewer_right", "090_hair_side_single_v10.png", (481, 270, 533, 480), 76),
     ("hair_front_fringe", "080_hair_front_user_selected_v19.png", (287, 135, 599, 401), 80),
 ]
 
@@ -594,7 +596,7 @@ def main() -> None:
 
     preview_dir = ROOT / "outputs/live2d/fox_mage_reference_first_v1_preview"
     preview_dir.mkdir(parents=True, exist_ok=True)
-    cache = "?hair-set=v12-front-user-v19-sideburn-roots-v30-eye-scale-v23-chin-height-v27"
+    cache = "?hair-set=v12-front-user-v19-inner-sideburn-v31-eye-scale-v23-chin-height-v27"
     html = """<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Fox Mage Reference-First Preview</title><style>body{margin:0;background:#10151b;color:#e9eef2;font:15px system-ui;padding:20px}h1{margin:0 0 6px}p{color:#aab7c2}.status{color:#f0c674}main{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}section{background:#171d24;padding:12px;border:1px solid #2c3742}img{width:100%;height:auto;background:#252c35;display:block}small{color:#83d6c8}</style><h1>Fox Mage: Reference-First Assembly</h1><p class=\"status\">Stage 3 requires geometry, provenance, and visible-continuity validation before promotion.</p><main><section><h2>0. Active Face Set (v7 / v5 / v6)</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02d_active_face_parts_v7.png\"></section><section><h2>0a. Detailed Face Placement Audit</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03d_detailed_face_placement.png\"></section><section><h2>0b. Head + Separate Face Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03a_head_root_alignment.png\"></section><section><h2>1. Face Analysis</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_01_face_analysis.png\"></section><section><h2>2. Part Contract</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_part_contract.png\"></section><section><h2>2b. Legacy Face Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02b_isolated_face_features.png\"></section><section><h2>2c. Detailed Face Rig Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02c_detailed_face_parts.png\"></section><section><h2>2. Generated Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_candidate_review.png\"></section><section><h2>3. Source Comparison</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03_source_comparison.png\"></section></main>"""
     html = html.replace('.png\"', '.png' + cache + '\"')
     html = html.replace(
