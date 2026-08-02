@@ -287,6 +287,20 @@ UNIFORM_HAIR_PLACEMENT = {
     },
 }
 
+# Face details retain their source-followed centers when resized.  The eyes
+# need a small, symmetric enlargement; never enlarge one eye independently.
+PART_UNIFORM_SCALE = {
+    "face_eye_core_viewer_left": 1.12,
+    "face_eye_core_viewer_right": 1.12,
+}
+
+# The side locks are rooted at the temples, not midway down the cheek. Their
+# offsets are mirrored from the reviewed front-hair silhouette.
+PART_POSITION_OFFSETS = {
+    "hair_side_viewer_left": (-6, -20),
+    "hair_side_viewer_right": (6, -20),
+}
+
 
 def crop_visible(path: Path, half: str | None = None) -> Image.Image:
     image = Image.open(path).convert("RGBA")
@@ -466,6 +480,19 @@ def main() -> None:
                 target,
                 exact_bounds=part_id.startswith("face_") or part_id == "head_face_base",
             )
+        part_uniform_scale = PART_UNIFORM_SCALE.get(part_id, 1.0)
+        if part_uniform_scale != 1.0:
+            width = round(placed.width * part_uniform_scale)
+            height = round(placed.height * part_uniform_scale)
+            # Preserve the landmark-derived part center as the visible size
+            # changes, so an enlarged eye does not drift toward the nose.
+            xy = (
+                xy[0] - (width - placed.width) // 2,
+                xy[1] - (height - placed.height) // 2,
+            )
+            placed = placed.resize((width, height), Image.Resampling.LANCZOS)
+        position_offset = PART_POSITION_OFFSETS.get(part_id, (0, 0))
+        xy = (xy[0] + position_offset[0], xy[1] + position_offset[1])
         canvas.alpha_composite(placed, xy)
         placed_parts[part_id] = (placed, xy)
         placements.append({
@@ -487,8 +514,10 @@ def main() -> None:
             "placed_top_left": list(xy),
             "placed_size": [placed.width, placed.height],
             "uniform_scale": applied_uniform_scale,
+            "part_uniform_scale": part_uniform_scale,
             "outer_inset_px": uniform.get("outer_inset_px", 0) if uniform else 0,
             "crown_overlap_lift_px": crown_overlap_lift,
+            "position_offset_px": list(position_offset),
             "z_order": z_order,
             "review_state": "candidate_review",
             **PART_RIG_METADATA.get(part_id, {
@@ -555,7 +584,7 @@ def main() -> None:
 
     preview_dir = ROOT / "outputs/live2d/fox_mage_reference_first_v1_preview"
     preview_dir.mkdir(parents=True, exist_ok=True)
-    cache = "?hair-set=v12-front-user-v19-back-rim-v22-face-v16"
+    cache = "?hair-set=v12-front-user-v19-back-rim-v22-eye-scale-v23-face-v16"
     html = """<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Fox Mage Reference-First Preview</title><style>body{margin:0;background:#10151b;color:#e9eef2;font:15px system-ui;padding:20px}h1{margin:0 0 6px}p{color:#aab7c2}.status{color:#f0c674}main{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}section{background:#171d24;padding:12px;border:1px solid #2c3742}img{width:100%;height:auto;background:#252c35;display:block}small{color:#83d6c8}</style><h1>Fox Mage: Reference-First Assembly</h1><p class=\"status\">Stage 3 requires geometry, provenance, and visible-continuity validation before promotion.</p><main><section><h2>0. Active Face Set (v7 / v5 / v6)</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02d_active_face_parts_v7.png\"></section><section><h2>0a. Detailed Face Placement Audit</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03d_detailed_face_placement.png\"></section><section><h2>0b. Head + Separate Face Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03a_head_root_alignment.png\"></section><section><h2>1. Face Analysis</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_01_face_analysis.png\"></section><section><h2>2. Part Contract</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_part_contract.png\"></section><section><h2>2b. Legacy Face Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02b_isolated_face_features.png\"></section><section><h2>2c. Detailed Face Rig Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02c_detailed_face_parts.png\"></section><section><h2>2. Generated Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_candidate_review.png\"></section><section><h2>3. Source Comparison</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03_source_comparison.png\"></section></main>"""
     html = html.replace('.png\"', '.png' + cache + '\"')
     html = html.replace(
