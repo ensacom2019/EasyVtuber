@@ -49,6 +49,7 @@ HEAD_HAIR_ORDER = (
     "face_eye_core_viewer_left",
     "face_eye_core_viewer_right",
     "face_mouth_upper",
+    "hair_front_fringe",
     "hair_side_viewer_left",
     "hair_side_viewer_right",
 )
@@ -91,9 +92,9 @@ HAIR_CONSTRUCTION_CONTRACT = {
             "root_anchor": [443, 183],
             "ownership": "forehead_crossing",
             "underlaps": ["hair_front_fringe"],
-            "required": True,
+            "required": False,
             "identity_lock": True,
-            "review_state": "missing_regenerate",
+            "review_state": "integrated_into_front_bang_candidate",
         },
         {
             "id": "hair_front_fringe",
@@ -105,7 +106,7 @@ HAIR_CONSTRUCTION_CONTRACT = {
             "underlaps": ["hair_side_viewer_left", "hair_side_viewer_right"],
             "required": True,
             "identity_lock": True,
-            "review_state": "blocked_regenerate",
+            "review_state": "candidate_review",
         },
         {
             "id": "hair_side_viewer_left",
@@ -155,7 +156,7 @@ PART_SPECS = [
     # Source-followed head-hair geometry.  The back mass must remain visible
     # outside the independently layered fox ears, rather than collapsing into
     # a narrow arch between them.
-    ("hair_back", "010_hair_back_v8.png", (286, 108, 604, 402), 40),
+    ("hair_back", "010_hair_back_core_v10.png", (294, 128, 592, 398), 40),
     # Skin base owns face contour plus immutable skin rendering: cheek blush
     # and soft nose-plane shading. Fox ears and movable facial features stay
     # separate.
@@ -181,11 +182,12 @@ PART_SPECS = [
     # The lock roots are measured at the temple just below each ear base.
     # They then sit in front of the face/ear stack, matching the reference's
     # face-framing depth rather than floating beside the head silhouette.
-    ("hair_side_viewer_left", "045_046_hair_sides_pair_v7.png", (332, 229, 377, 482), 80, "left"),
-    ("hair_side_viewer_right", "045_046_hair_sides_pair_v7.png", (511, 229, 556, 482), 81, "right"),
-    # No front fringe is promoted: every current candidate replaces the
-    # reference's asymmetric parting with a symmetric wig.  It remains a
-    # recorded rejection rather than being hidden behind an incorrect layer.
+    # This atlas's top-right cell includes a small crown connector and the
+    # forehead-crossing fringe as one newly generated material.  It belongs
+    # above face features but below the separate cheek-frame locks.
+    ("hair_front_fringe", "080_hair_front_fringe_v18.png", (323, 165, 564, 319), 80),
+    ("hair_side_viewer_left", "050_051_hair_side_pair_v9.png", (340, 229, 374, 480), 90, "left"),
+    ("hair_side_viewer_right", "050_051_hair_side_pair_v9.png", (514, 229, 548, 480), 91, "right"),
 ]
 
 PART_RIG_METADATA = {
@@ -247,6 +249,13 @@ PART_RIG_METADATA = {
         "parent_deformer": "Head",
         "pivot_policy": "viewer_right_temple_root",
         "hair_role": "side_face_frame",
+        "depth": "front",
+        "contains_non_human_ear": False,
+    },
+    "hair_front_fringe": {
+        "parent_deformer": "Head",
+        "pivot_policy": "reviewed_crown_parting",
+        "hair_role": "front_bang_with_crown_connector",
         "depth": "front",
         "contains_non_human_ear": False,
     },
@@ -383,7 +392,7 @@ def write_head_hair_preview(source: Image.Image, placed_parts: dict[str, tuple[I
     board.alpha_composite(right, (left.width, 40))
     draw = ImageDraw.Draw(board)
     draw.text((12, 12), "SOURCE / HEAD + HAIR REFERENCE", fill="#f1f4f6")
-    draw.text((left.width + 12, 12), "HEAD + BACK/SIDE HAIR / FRONT FRINGE BLOCKED", fill="#f0c674")
+    draw.text((left.width + 12, 12), "HEAD + STRUCTURED BACK / FRONT / SIDE HAIR / REVIEW CANDIDATE", fill="#f0c674")
     board.save(OUT / "step_03c_head_hair_assembly.png")
 
 
