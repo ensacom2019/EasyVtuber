@@ -20,6 +20,11 @@ The supplied sheets agree on three non-negotiable ideas.
    lock is not shortened to a face-sized box just because it overlaps the
    cheek or clothing.
 
+All of these parts use the source camera view. In particular, `hair_back_core`
+is **front-view hair behind a front-view head**, not an illustration of the
+back of the character's head. Its strand flow must follow the front-view
+parting and rear side silhouette; the head layer provides center occlusion.
+
 ## Required Construction Layers
 
 The minimum riggable stack is below. `back_core` is required whenever a

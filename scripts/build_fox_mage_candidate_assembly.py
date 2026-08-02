@@ -158,7 +158,7 @@ PART_SPECS = [
     # a narrow arch between them.
     # A back core is a filled underpainting.  Head/ear layers mask its center;
     # the asset itself must never use a face-shaped transparent cutout.
-    ("hair_back", "010_hair_back_core_v11.png", (275, 112, 612, 417), 20),
+    ("hair_back", "010_hair_back_core_v12_front_view.png", (287, 124, 600, 397), 20),
     # Skin base owns face contour plus immutable skin rendering: cheek blush
     # and soft nose-plane shading. Fox ears and movable facial features stay
     # separate.
@@ -198,6 +198,7 @@ PART_RIG_METADATA = {
         "pivot_policy": "crown_center_with_nape_underlap",
         "hair_role": "back_core",
         "depth": "back",
+        "source_view": "front_camera_under_head",
         "contains_non_human_ear": False,
     },
     "ear_viewer_left": {
