@@ -68,6 +68,11 @@ lock continues in front of the cheek. In that case create `side_root` and
 `side_face_frame` as separate **newly generated** layers with shared root
 metadata; do not cut a single source-derived image through the ear.
 
+The visible `side_face_frame` root is anchored beside the temple/ear and its
+path follows the cheek and jaw. It is not positioned at the outside hair
+silhouette. For a symmetric style, one newly generated lock may be mirrored,
+but both viewer-side anchors must be checked against the source separately.
+
 ## Back-Hair Requirements
 
 Before accepting `hair_back_core`, test it with every front/side layer hidden.
@@ -91,6 +96,13 @@ direction, and explicit excluded anatomy. The front fringe does not own a
 face-shaped opening or the outer bob silhouette; those belong to the back
 core and side layers.
 
+Back-core and fringe prompts are one coupled generation contract. They share
+the same parting, hue family, line weight, and highlight flow. The back core
+is slightly darker in value, while the fringe uniformly scales from the same
+parting anchor to cover the crown and leave only the reviewed rear-hair rim.
+Never use different horizontal and vertical scales to make those silhouettes
+appear to fit.
+
 Side-lock prompts must declare the root attachment, whether the root is in
 front of or behind the ear, the path beside the cheek, the natural tip, and
 the required lower underlap. Generate left/right in one atlas when consistent
@@ -113,3 +125,6 @@ Run `scripts/validate_hair_construction_contract.py` before any final
 promotion. It intentionally blocks the current fox-mage candidate until an
 approved front-bang layer exists; a back-hair/side-hair-only assembly is a
 review artifact, not a finished hairstyle.
+
+The full placement procedure and hard-rejection list are maintained in
+`docs/18_front_back_hair_generation_rules.md`.

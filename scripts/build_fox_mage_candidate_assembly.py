@@ -65,12 +65,50 @@ HEAD_ROOT_CONTRACT = {
     "ear_root_policy": "separate_non_human_ears_overlap_the_scalp_silhouette",
 }
 
+# This data is persisted with the generated-part manifest so later refreshes
+# cannot silently revert to bbox stretching, a crown-only rear rim, or outer-
+# silhouette side locks.  It is the character-specific application of the
+# repository-wide front/back construction contract.
+FRONT_BACK_GENERATION_RULES = {
+    "view": "front_camera",
+    "back_core": {
+        "required": True,
+        "front_view_filled_mass": True,
+        "forbid_face_shaped_alpha_hole": True,
+        "forbid_anatomy": ["face", "ear", "neck", "clothing", "features", "front_bang"],
+        "shared_parting_anchor": [443, 183],
+        "value_relation_to_front": "same_hue_slightly_darker_rear_mass",
+        "highlight_relation_to_front": "same_root_to_tip_flow",
+    },
+    "front_bang": {
+        "required": True,
+        "shared_parting_anchor": [443, 183],
+        "uniform_scale_only": True,
+        "outer_inset_px": 8,
+        "crown_overlap_lift_px": 16,
+        "forbid_anatomy": ["skin", "brow", "lash", "eye", "ear", "neck", "body", "accessory"],
+    },
+    "side_face_frame": {
+        "root_policy": "temple_to_cheek_to_jaw",
+        "forbid_outer_silhouette_anchor": True,
+        "retain_full_tip": True,
+        "symmetric_pair_policy": "one_generated_asset_may_be_mirrored_with_uniform_scale",
+    },
+    "review_previews": [
+        "back_core_isolation",
+        "front_side_contact_sheet",
+        "source_face_zoom_comparison",
+        "front_and_side_hidden_motion_review",
+    ],
+}
+
 # This is a construction plan, not an assertion that every artwork candidate
 # is acceptable.  It makes the required rear mass and the missing fringe
 # explicit so assembly cannot silently substitute side locks for back hair.
 HAIR_CONSTRUCTION_CONTRACT = {
     "$schema": "schemas/hair_construction_contract.schema.json",
     "archetype": "short_layered_fox_bob",
+    "front_back_generation_rules": FRONT_BACK_GENERATION_RULES,
     "layers": [
         {
             "id": "hair_back",
@@ -566,6 +604,7 @@ def main() -> None:
             "hair_front_fringe": "080_hair_front_user_selected_v19.png",
             "hair_side_pair": "090_hair_side_single_v10.png (viewer-right mirrored from the same generated asset)",
         },
+        "front_back_generation_rules": FRONT_BACK_GENERATION_RULES,
         "accepted_final_live2d_parts": False,
         "reason": "Geometry, provenance, and visible-continuity validation must pass before promotion.",
         "rejected_candidate_sets": [

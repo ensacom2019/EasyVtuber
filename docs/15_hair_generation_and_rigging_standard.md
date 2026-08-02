@@ -156,12 +156,24 @@ left/right back masses only for a separate silhouette or motion purpose. A
 head-shaped loop that becomes invisible once the head is composited is a
 rejected back-hair candidate, not a valid baseline.
 
+The core is placed from its reviewed crown/outer-silhouette anchors, not by
+stretching it to a head rectangle. Its front-facing crown must share the
+parting, line weight, root-to-tip highlight direction, and hue family of the
+front fringe. Keep it subtly darker as the rear mass, never as a separate
+unrelated hairstyle.
+
 ### Side Hair
 
 Each side mass starts at the approved parting/root and follows the exterior
 silhouette to its complete tips. It may be behind or in front of the face only
 where the contract says so. Do not crop a side mass to make it fit a head box;
 retain its natural tip and create controlled underlap beneath covering parts.
+
+For face-frame locks, the placement root is temple/ear-adjacent and the route
+is beside the cheek and jaw. An outer-silhouette placement is not an
+acceptable substitute. A symmetric pair may use one newly generated asset
+mirrored with a single uniform scale, provided both placements and mirror
+metadata are recorded independently.
 
 ### Front Hair
 
@@ -170,6 +182,12 @@ of the forehead or face. Trace one crown-connected ownership perimeter over
 the true hair/skin boundary and preserve approved return seams for real locks.
 It must exclude skin, brows, lashes, eyes, ears, neck, side hair, back hair,
 and accessories. Never turn a brow curve into a fringe boundary.
+
+Place the fringe from the same parting anchor as the back core. Preserve its
+aspect ratio: it may be translated and uniformly scaled, but never widened or
+compressed independently to force a bbox match. It must overlap the back-core
+crown while retaining the reviewed narrow rear-hair reveal around the crown
+and sides; the reveal is a measured contract value, not a bright outline.
 
 ### Isolated Locks and Ahoge
 
@@ -246,6 +264,12 @@ full body and face zoom. Require:
 - no transparent seam during head rotation, breathing, or hair sway;
 - correct viewer-left/viewer-right labels, anchors, parent, and z-order;
 - manifest approval from the final-part origin validator.
+
+For front/back hair, the review set also needs a back-core isolation image,
+front/side contact sheet with roots and tips, face-zoom source comparison, and
+an occlusion/motion preview with front then side layers hidden. See
+`docs/18_front_back_hair_generation_rules.md` for the binding placement and
+rejection rules.
 
 Save a part contact sheet, source overlay, assembled comparison, and motion
 contact sheet. A failed part is regenerated from its contract. Do not hide the

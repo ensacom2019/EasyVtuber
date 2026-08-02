@@ -165,6 +165,7 @@ requirements.txt  Python 의존성
 - [Reference-first part separation standard](docs/14_reference_first_part_separation_standard.md)
 - [Hair generation and rigging standard](docs/15_hair_generation_and_rigging_standard.md)
 - [Hair construction reference standard](docs/16_hair_construction_reference_standard.md)
+- [Front/back hair generation and placement rules](docs/18_front_back_hair_generation_rules.md)
 - [Update postmortem](docs/varsity_bob_update_postmortem.md)
 
 ## 상태

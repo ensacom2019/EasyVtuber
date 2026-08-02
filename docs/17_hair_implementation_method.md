@@ -33,6 +33,10 @@ back hair
   -> hair accessories
 ```
 
+   Place back hair and fringe from the shared parting/crown anchor. Apply only
+   a uniform scale to every generated hair asset. Place face-frame locks from
+   temple/cheek anchors, never from the outer hair bbox.
+
 7. Run source-overlay, face-zoom, full-assembly, and motion previews. A part
    is promoted only when both geometry and visual-quality gates pass.
 
@@ -76,6 +80,10 @@ back hair
 - ears and accessories are independent parts, never painted into hair;
 - head turn, breathing, and hair sway reveal no seam or hidden anatomy;
 - a visual reviewer accepts the result separately from numeric placement.
+
+For every front/back change, save the isolated back core, front/side contact
+sheet, source face-zoom comparison, and front/side-hidden motion review. The
+complete contract is in `docs/18_front_back_hair_generation_rules.md`.
 
 ## Hard Rejections
 
