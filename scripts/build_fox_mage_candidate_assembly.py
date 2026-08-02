@@ -190,7 +190,10 @@ PART_SPECS = [
     # User-selected generated front-hair candidate.  Keep the asset's aspect
     # ratio and place it from the reviewed crown midpoint; never substitute a
     # different generated fringe merely because it is smaller.
-    ("hair_front_fringe", "080_hair_front_user_selected_v19.png", (328, 160, 558, 350), 80),
+    # The selected front art has a 1.173 visible aspect ratio.  Match it to
+    # the back core's 313 px crown width and lift the shared parting root so
+    # the two masses describe one head instead of two nested wigs.
+    ("hair_front_fringe", "080_hair_front_user_selected_v19.png", (287, 135, 599, 401), 80),
     ("hair_side_viewer_left", "050_051_hair_side_pair_v9.png", (340, 229, 374, 480), 90, "left"),
     ("hair_side_viewer_right", "050_051_hair_side_pair_v9.png", (514, 229, 548, 480), 91, "right"),
 ]
