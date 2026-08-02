@@ -470,7 +470,12 @@ def main() -> None:
         "version": "fox_mage_reference_first_v1",
         "character": "fox_mage",
         "head_root_status": "locked_before_hair_assembly",
-        "assembly_status": "pending_stage_03_validation",
+        "assembly_status": "active_preview_hair_back_v12_front_v18_pending_stage_03_validation",
+        "active_hair_set": {
+            "hair_back": "010_hair_back_core_v12_front_view.png",
+            "hair_front_fringe": "080_hair_front_fringe_v18.png",
+            "hair_side_pair": "050_051_hair_side_pair_v9.png",
+        },
         "accepted_final_live2d_parts": False,
         "reason": "Geometry, provenance, and visible-continuity validation must pass before promotion.",
         "rejected_candidate_sets": [
@@ -501,7 +506,7 @@ def main() -> None:
 
     preview_dir = ROOT / "outputs/live2d/fox_mage_reference_first_v1_preview"
     preview_dir.mkdir(parents=True, exist_ok=True)
-    cache = "?face-set=v16"
+    cache = "?hair-set=v12-front-v18-face-v16"
     html = """<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Fox Mage Reference-First Preview</title><style>body{margin:0;background:#10151b;color:#e9eef2;font:15px system-ui;padding:20px}h1{margin:0 0 6px}p{color:#aab7c2}.status{color:#f0c674}main{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}section{background:#171d24;padding:12px;border:1px solid #2c3742}img{width:100%;height:auto;background:#252c35;display:block}small{color:#83d6c8}</style><h1>Fox Mage: Reference-First Assembly</h1><p class=\"status\">Stage 3 requires geometry, provenance, and visible-continuity validation before promotion.</p><main><section><h2>0. Active Face Set (v7 / v5 / v6)</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02d_active_face_parts_v7.png\"></section><section><h2>0a. Detailed Face Placement Audit</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03d_detailed_face_placement.png\"></section><section><h2>0b. Head + Separate Face Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03a_head_root_alignment.png\"></section><section><h2>1. Face Analysis</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_01_face_analysis.png\"></section><section><h2>2. Part Contract</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_part_contract.png\"></section><section><h2>2b. Legacy Face Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02b_isolated_face_features.png\"></section><section><h2>2c. Detailed Face Rig Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02c_detailed_face_parts.png\"></section><section><h2>2. Generated Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_candidate_review.png\"></section><section><h2>3. Source Comparison</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03_source_comparison.png\"></section></main>"""
     html = html.replace('.png\"', '.png' + cache + '\"')
     html = html.replace(
