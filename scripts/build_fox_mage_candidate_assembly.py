@@ -39,8 +39,8 @@ HEAD_ROOT_ORDER = (
     "face_mouth_upper",
 )
 HEAD_HAIR_ORDER = (
-    "body_full_attached_neck",
     "hair_back",
+    "body_full_attached_neck",
     "ear_viewer_left",
     "ear_viewer_right",
     "head_face_base",
@@ -156,7 +156,9 @@ PART_SPECS = [
     # Source-followed head-hair geometry.  The back mass must remain visible
     # outside the independently layered fox ears, rather than collapsing into
     # a narrow arch between them.
-    ("hair_back", "010_hair_back_core_v10.png", (294, 128, 592, 398), 40),
+    # A back core is a filled underpainting.  Head/ear layers mask its center;
+    # the asset itself must never use a face-shaped transparent cutout.
+    ("hair_back", "010_hair_back_core_v11.png", (275, 112, 612, 417), 20),
     # Skin base owns face contour plus immutable skin rendering: cheek blush
     # and soft nose-plane shading. Fox ears and movable facial features stay
     # separate.

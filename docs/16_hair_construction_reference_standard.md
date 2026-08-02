@@ -28,7 +28,7 @@ front-side locks.
 
 | Order | Slot | Purpose | Generation boundary |
 | --- | --- | --- | --- |
-| 10 | `hair_back_core` | Full skull-back canopy and outer back silhouette | No face, ears, neck, clothing, or front bangs. Keep a face-sized inner underlap/opening. |
+| 10 | `hair_back_core` | Full skull-back canopy and outer back silhouette | A continuously filled hair mass: no face-shaped alpha hole. The head/ear layers hide its center during composition. No face, ears, neck, clothing, or front bangs. |
 | 20 | `hair_back_lower_*` | Separate lower masses only when they move or form distinct silhouette tips | Root joins `back_core`; extend behind body/neck for motion coverage. |
 | 30 | `hair_crown_connector` | Small scalp bridge where a separately generated front fringe meets back hair | No forehead skin or ears. Use only when the join would otherwise expose a seam. |
 | 40 | `hair_front_bang_*` | Crown-connected locks that cross the forehead | Hair/skin boundary only; exclude brows, lashes, ears, and side locks. |
@@ -68,8 +68,10 @@ metadata; do not cut a single source-derived image through the ear.
 Before accepting `hair_back_core`, test it with every front/side layer hidden.
 It must still read as the character's rear hairstyle: crown width, top volume,
 outer left/right silhouette, lower/nape coverage, and the intended hair color
-system must remain visible. A narrow arch above the forehead or two side
-strands fails this test.
+system must remain visible. Its alpha is one filled continuous mass, not a
+U-shaped ring or a face-shaped window. The front head/ear layers create the
+visible center occlusion. A narrow arch above the forehead or two side strands
+fails this test.
 
 The core needs a generous clean underlap under `head_face_base` and, for long
 hair, under the body collar. Hidden portions should be newly drawn with the
