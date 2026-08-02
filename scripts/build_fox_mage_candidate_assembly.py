@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import numpy as np
 from PIL import Image, ImageDraw
 
 
@@ -309,40 +308,6 @@ PART_POSITION_OFFSETS = {
     "hair_side_viewer_left": (-6, -20),
     "hair_side_viewer_right": (6, -20),
 }
-
-
-def refine_head_jaw_contour(image: Image.Image) -> Image.Image:
-    """Match the generated lower jaw to the reviewed asymmetric source trace.
-
-    This is a narrow lower-face deformation of newly generated material. It
-    does not reuse source pixels and leaves the eye/forehead geometry intact.
-    """
-    array = np.asarray(image).copy()
-    height, width = array.shape[:2]
-    x = np.arange(width, dtype=np.float32)
-    output = np.zeros_like(array)
-    center = (width - 1) / 2.0
-    # The jaw starts turning in near local y=164 and reaches its source
-    # contour at the final chin rows. The source is subtly viewer-right heavy,
-    # so the curve gets a small right bias as it approaches the chin.
-    start_y = round(height * 0.79)
-    end_y = round(height * 0.98)
-    for y in range(height):
-        strength = min(1.0, max(0.0, (y - start_y) / max(1, end_y - start_y)))
-        scale = 1.0 + 0.15 * strength
-        right_bias = 2.5 * strength
-        source_x = (x - center - right_bias) / scale + center
-        for channel in range(4):
-            output[y, :, channel] = np.interp(
-                source_x,
-                x,
-                array[y, :, channel],
-                left=0,
-                right=0,
-            )
-    return Image.fromarray(output, "RGBA")
-
-
 def crop_visible(path: Path, half: str | None = None) -> Image.Image:
     image = Image.open(path).convert("RGBA")
     if half == "left":
@@ -521,8 +486,6 @@ def main() -> None:
                 target,
                 exact_bounds=part_id.startswith("face_") or part_id == "head_face_base",
             )
-        if part_id == "head_face_base":
-            placed = refine_head_jaw_contour(placed)
         part_uniform_scale = PART_UNIFORM_SCALE.get(part_id, 1.0)
         if part_uniform_scale != 1.0:
             width = round(placed.width * part_uniform_scale)
@@ -627,7 +590,7 @@ def main() -> None:
 
     preview_dir = ROOT / "outputs/live2d/fox_mage_reference_first_v1_preview"
     preview_dir.mkdir(parents=True, exist_ok=True)
-    cache = "?hair-set=v12-front-user-v19-back-rim-v22-eye-scale-v23-chin-height-v26"
+    cache = "?hair-set=v12-front-user-v19-back-rim-v22-eye-scale-v23-chin-height-v27"
     html = """<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Fox Mage Reference-First Preview</title><style>body{margin:0;background:#10151b;color:#e9eef2;font:15px system-ui;padding:20px}h1{margin:0 0 6px}p{color:#aab7c2}.status{color:#f0c674}main{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}section{background:#171d24;padding:12px;border:1px solid #2c3742}img{width:100%;height:auto;background:#252c35;display:block}small{color:#83d6c8}</style><h1>Fox Mage: Reference-First Assembly</h1><p class=\"status\">Stage 3 requires geometry, provenance, and visible-continuity validation before promotion.</p><main><section><h2>0. Active Face Set (v7 / v5 / v6)</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02d_active_face_parts_v7.png\"></section><section><h2>0a. Detailed Face Placement Audit</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03d_detailed_face_placement.png\"></section><section><h2>0b. Head + Separate Face Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03a_head_root_alignment.png\"></section><section><h2>1. Face Analysis</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_01_face_analysis.png\"></section><section><h2>2. Part Contract</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_part_contract.png\"></section><section><h2>2b. Legacy Face Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02b_isolated_face_features.png\"></section><section><h2>2c. Detailed Face Rig Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02c_detailed_face_parts.png\"></section><section><h2>2. Generated Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_candidate_review.png\"></section><section><h2>3. Source Comparison</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03_source_comparison.png\"></section></main>"""
     html = html.replace('.png\"', '.png' + cache + '\"')
     html = html.replace(
