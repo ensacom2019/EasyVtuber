@@ -278,7 +278,12 @@ PART_RIG_METADATA = {
 UNIFORM_HAIR_PLACEMENT = {
     "hair_front_fringe": {
         "match_outer_bounds_of": "hair_back",
-        "crown_overlap_lift_px": 34,
+        # Keep a narrow 4 px back-hair rim at each outer edge.  The same
+        # scale applies to width and height, never a vertical-only squeeze.
+        "outer_inset_px": 4,
+        # Measured after the uniform inset: the front crown begins at this
+        # lift and leaves a roughly 4 px rear-crown reveal between the ears.
+        "crown_overlap_lift_px": 21,
     },
 }
 
@@ -439,7 +444,9 @@ def main() -> None:
         if uniform:
             match_id = uniform["match_outer_bounds_of"]
             matched_image, matched_xy = placed_parts[match_id]
-            scale = matched_image.width / part.width
+            outer_inset = uniform.get("outer_inset_px", 0)
+            target_width = matched_image.width - outer_inset * 2
+            scale = target_width / part.width
             applied_uniform_scale = scale
             placed = part.resize(
                 (round(part.width * scale), round(part.height * scale)),
@@ -449,7 +456,10 @@ def main() -> None:
             # its alpha bounds, so lift the whole unwarped layer by the
             # reviewed amount to cover the rear crown between the ear roots.
             crown_overlap_lift = uniform.get("crown_overlap_lift_px", 0)
-            xy = (matched_xy[0], matched_xy[1] - crown_overlap_lift)
+            xy = (
+                matched_xy[0] + outer_inset,
+                matched_xy[1] - crown_overlap_lift,
+            )
         else:
             placed, xy = fit_to_box(
                 part,
@@ -477,6 +487,7 @@ def main() -> None:
             "placed_top_left": list(xy),
             "placed_size": [placed.width, placed.height],
             "uniform_scale": applied_uniform_scale,
+            "outer_inset_px": uniform.get("outer_inset_px", 0) if uniform else 0,
             "crown_overlap_lift_px": crown_overlap_lift,
             "z_order": z_order,
             "review_state": "candidate_review",
@@ -544,7 +555,7 @@ def main() -> None:
 
     preview_dir = ROOT / "outputs/live2d/fox_mage_reference_first_v1_preview"
     preview_dir.mkdir(parents=True, exist_ok=True)
-    cache = "?hair-set=v12-front-user-v19-crown-overlap-v20-face-v16"
+    cache = "?hair-set=v12-front-user-v19-back-rim-v21-face-v16"
     html = """<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Fox Mage Reference-First Preview</title><style>body{margin:0;background:#10151b;color:#e9eef2;font:15px system-ui;padding:20px}h1{margin:0 0 6px}p{color:#aab7c2}.status{color:#f0c674}main{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}section{background:#171d24;padding:12px;border:1px solid #2c3742}img{width:100%;height:auto;background:#252c35;display:block}small{color:#83d6c8}</style><h1>Fox Mage: Reference-First Assembly</h1><p class=\"status\">Stage 3 requires geometry, provenance, and visible-continuity validation before promotion.</p><main><section><h2>0. Active Face Set (v7 / v5 / v6)</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02d_active_face_parts_v7.png\"></section><section><h2>0a. Detailed Face Placement Audit</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03d_detailed_face_placement.png\"></section><section><h2>0b. Head + Separate Face Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03a_head_root_alignment.png\"></section><section><h2>1. Face Analysis</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_01_face_analysis.png\"></section><section><h2>2. Part Contract</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_part_contract.png\"></section><section><h2>2b. Legacy Face Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02b_isolated_face_features.png\"></section><section><h2>2c. Detailed Face Rig Parts</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02c_detailed_face_parts.png\"></section><section><h2>2. Generated Candidates</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_02_candidate_review.png\"></section><section><h2>3. Source Comparison</h2><img src=\"../../generated/fox_mage/reference_first_v1/step_03_source_comparison.png\"></section></main>"""
     html = html.replace('.png\"', '.png' + cache + '\"')
     html = html.replace(
