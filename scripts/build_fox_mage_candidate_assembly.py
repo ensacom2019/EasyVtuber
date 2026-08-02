@@ -270,6 +270,15 @@ PART_RIG_METADATA = {
     },
 }
 
+# Hair candidates are never stretched into a target rectangle.  The selected
+# fringe takes its *single* scale from the already-placed back-core width, so
+# its left/right outer bounds and crown height match the same head silhouette.
+UNIFORM_HAIR_PLACEMENT = {
+    "hair_front_fringe": {
+        "match_outer_bounds_of": "hair_back",
+    },
+}
+
 
 def crop_visible(path: Path, half: str | None = None) -> Image.Image:
     image = Image.open(path).convert("RGBA")
@@ -421,11 +430,26 @@ def main() -> None:
         # must use its measured bounds just like small facial overlays; aspect
         # fitting the source atlas would shrink the jaw and detach it from the
         # neck axis.
-        placed, xy = fit_to_box(
-            part,
-            target,
-            exact_bounds=part_id.startswith("face_") or part_id == "head_face_base",
-        )
+        uniform = UNIFORM_HAIR_PLACEMENT.get(part_id)
+        applied_uniform_scale = None
+        if uniform:
+            match_id = uniform["match_outer_bounds_of"]
+            matched_image, matched_xy = placed_parts[match_id]
+            scale = matched_image.width / part.width
+            applied_uniform_scale = scale
+            placed = part.resize(
+                (round(part.width * scale), round(part.height * scale)),
+                Image.Resampling.LANCZOS,
+            )
+            # One scale only: same crown top and same left/right silhouette as
+            # the back core; the natural fringe height follows from its alpha.
+            xy = matched_xy
+        else:
+            placed, xy = fit_to_box(
+                part,
+                target,
+                exact_bounds=part_id.startswith("face_") or part_id == "head_face_base",
+            )
         canvas.alpha_composite(placed, xy)
         placed_parts[part_id] = (placed, xy)
         placements.append({
@@ -446,6 +470,7 @@ def main() -> None:
             "target_box": list(target),
             "placed_top_left": list(xy),
             "placed_size": [placed.width, placed.height],
+            "uniform_scale": applied_uniform_scale,
             "z_order": z_order,
             "review_state": "candidate_review",
             **PART_RIG_METADATA.get(part_id, {
