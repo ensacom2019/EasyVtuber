@@ -162,6 +162,7 @@ requirements.txt  Python 의존성
 - [Production playbook](docs/06_production_playbook.md)
 - [Detailed face rigging](docs/07_detailed_face_rigging.md)
 - [Front-hair acceptance protocol](docs/10_source_guide_acceptance_protocol.md)
+- [Anime eye landmark and visible-bound review](docs/11_anime_eye_landmark_review_protocol.md)
 - [Reference-first part separation standard](docs/14_reference_first_part_separation_standard.md)
 - [Hair generation and rigging standard](docs/15_hair_generation_and_rigging_standard.md)
 - [Hair construction reference standard](docs/16_hair_construction_reference_standard.md)
