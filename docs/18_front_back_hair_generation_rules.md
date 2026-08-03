@@ -103,6 +103,18 @@ Side locks are neither a substitute for back hair nor an extension of the
 fringe. Their root belongs at the reviewed temple/ear-adjacent location and
 their visible path follows immediately beside the cheek and jaw.
 
+- Treat a visible side lock as an **independent tapered hair panel**, not a
+  thin straight sideburn. It starts with real width beneath the fringe or at
+  the temple root, carries one deliberate outer-volume contour and one
+  deliberate inner hair-to-skin contour, then narrows smoothly into a natural
+  curved tip.
+- The panel must read as a root-to-tip lock at isolation: broad enough to
+  carry its own base/shadow/highlight band near the root, with a controlled
+  taper and a small source-guided curl or hook only at the free end. Do not
+  reduce it to two parallel lines or a rectangular vertical strip.
+- Use the source to choose whether the lower tip bends inward, outward, or
+  behind the collar. The curvature must continue the strand flow; it is not a
+  generic S-curve added after placement.
 - Never place a sideburn lock on the outer hair silhouette merely because its
   alpha box fits there.
 - Do not start it from the crown unless the source has a real strand with that
@@ -165,7 +177,8 @@ Reject and regenerate when any condition is true:
   directions, or line weights;
 - a side lock floats on the outer silhouette instead of tracking its temple,
   cheek, and jaw route;
-- a side lock is shortened to a head-sized crop or its root is detached;
+- a side lock is a straight bar, parallel-line strip, head-sized crop, or has
+  a detached root;
 - a crop, automatic background removal, user markup, or source pixels are
   promoted as the final art;
 - numeric checks pass but the source comparison is visibly wrong.

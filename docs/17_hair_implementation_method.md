@@ -54,6 +54,9 @@ back hair
 - Retains its whole exterior silhouette and natural tip; it is never cut to a
   face rectangle.
 - Is marked `front` or `back` relative to the jaw/ear for each visible span.
+- When visible beside the face, it is generated as a tapered panel with root
+  width, inner/outer contours, tonal volume, and a source-guided curved tip;
+  never as a straight vertical strip.
 
 ### Front Hair
 

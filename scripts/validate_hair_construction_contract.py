@@ -58,7 +58,9 @@ def main() -> int:
         and back_rules.get("forbid_face_shaped_alpha_hole") is True,
         "front_bang_uses_uniform_scale_contract": front_rules.get("uniform_scale_only") is True
         and fringe_placement.get("uniform_scale") is not None,
-        "side_locks_use_temple_cheek_jaw_contract": side_rules.get("root_policy") == "temple_to_cheek_to_jaw"
+        "side_locks_use_tapered_face_frame_contract": side_rules.get("root_policy")
+        == "fringe_underlap_to_temple_to_cheek_to_lower_tip"
+        and side_rules.get("form_policy") == "independent_tapered_face_frame_panel"
         and side_rules.get("forbid_outer_silhouette_anchor") is True,
     }
     report = {

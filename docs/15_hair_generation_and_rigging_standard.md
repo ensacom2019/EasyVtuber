@@ -175,6 +175,11 @@ acceptable substitute. A symmetric pair may use one newly generated asset
 mirrored with a single uniform scale, provided both placements and mirror
 metadata are recorded independently.
 
+A visible lock is a complete tapered panel with its own root width, outer
+volume contour, inner hair-to-skin contour, base/shadow/highlight band, and a
+source-guided curved free tip. Do not represent it as a narrow straight strip
+or two parallel boundary lines.
+
 ### Front Hair
 
 `hair_front` starts at the parting and includes only locks that cross in front

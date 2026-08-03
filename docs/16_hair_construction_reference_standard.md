@@ -72,6 +72,9 @@ The visible `side_face_frame` root is anchored beside the temple/ear and its
 path follows the cheek and jaw. It is not positioned at the outside hair
 silhouette. For a symmetric style, one newly generated lock may be mirrored,
 but both viewer-side anchors must be checked against the source separately.
+Construct it as a tapered face-frame panel: a real root width under the
+fringe, an outer volume contour, an inner skin-facing contour, and a natural
+curved free tip. A pair of thin vertical lines is not a side-hair part.
 
 ## Back-Hair Requirements
 
