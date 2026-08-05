@@ -168,6 +168,7 @@ requirements.txt  Python 의존성
 - [Hair construction reference standard](docs/16_hair_construction_reference_standard.md)
 - [Front/back hair generation and placement rules](docs/18_front_back_hair_generation_rules.md)
 - [Reference-first iteration and assembly direction](docs/19_reference_first_iteration_and_assembly.md)
+- [Current production and Anime2.5D review standard](docs/20_current_production_and_anime25d_review.md)
 - [Update postmortem](docs/varsity_bob_update_postmortem.md)
 
 ## 상태
