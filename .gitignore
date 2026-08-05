@@ -22,6 +22,10 @@
 *.zip
 *.mp4
 
+# Reviewed figures explicitly embedded in documentation
+!docs/images/
+!docs/images/*.png
+
 # Third-party local runtime bundle
 /tools/anime25d_runtime/
 
