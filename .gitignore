@@ -17,6 +17,7 @@
 *.jpeg
 *.webp
 *.gif
+!/assets/easyvtuber-demo.gif
 *.psd
 *.psb
 *.zip
