@@ -4,7 +4,15 @@ EasyVtuber는 캐릭터 이미지를 Live2D 제작에 필요한 작업 단위로
 
 캐릭터 원본, 참고 이미지, 중간 결과물을 바탕으로 파츠 이미지, PSD, 레이어 매니페스트, 리깅 참고 자료, 검토용 프리뷰를 생성합니다. 최종 Live2D 모델을 자동으로 완성하는 프로그램은 아니며, Cubism에서 ArtMesh와 Deformer를 편집하기 전까지 필요한 준비물을 빠르게 만드는 데 초점을 둡니다.
 
+## 미리보기
+
+### 작동 예시
+
 ![EasyVtuber 작동 예시](assets/easyvtuber-demo.gif)
+
+### 파츠 및 조립 프리뷰
+
+![EasyVtuber 파츠 및 조립 프리뷰](docs/images/reference_first_assembly_overview.png)
 
 ## 주요 기능
 
