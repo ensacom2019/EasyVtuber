@@ -1,5 +1,7 @@
 # EasyVtuber
 
+**한국어** | [English](README.en.md)
+
 EasyVtuber는 캐릭터 이미지를 Live2D 제작에 필요한 작업 단위로 정리하고, Cubism과 브라우저 프리뷰에서 확인할 수 있는 산출물을 만들어 주는 로컬 제작 도구입니다.
 
 캐릭터 원본, 참고 이미지, 중간 결과물을 바탕으로 파츠 이미지, PSD, 레이어 매니페스트, 리깅 참고 자료, 검토용 프리뷰를 생성합니다. 최종 Live2D 모델을 자동으로 완성하는 프로그램은 아니며, Cubism에서 ArtMesh와 Deformer를 편집하기 전까지 필요한 준비물을 빠르게 만드는 데 초점을 둡니다.
@@ -124,3 +126,19 @@ outputs/generated/chisa/
 이 저장소는 Live2D 제작 준비와 검토를 돕는 자동화 도구 모음입니다. 캐릭터 이미지를 넣으면 Cubism 작업 전 단계의 PSD, 파츠 이미지, 브라우저 프리뷰, 검토 리포트를 만들 수 있습니다.
 
 최종 모델 품질은 Cubism에서의 ArtMesh 구성, Deformer 설정, 파라미터 키폼, 물리 설정, VTube Studio 테스트를 거쳐 확정됩니다.
+
+## 참고 프로젝트 및 크레딧
+
+EasyVtuber에서 사용하거나 참고한 프로젝트와 자료입니다. 제작자와 기여자 여러분께 감사드립니다.
+
+| 프로젝트 | 사용 및 참고 용도 |
+| --- | --- |
+| [Anime2.5DRig / 852wa](https://github.com/852wa/Anime2.5DRig) | 브라우저 2.5D 프리뷰에 사용하는 외부 런타임과 호환 PSD 레이어 형식. |
+| [anime-face-detector / hysts](https://github.com/hysts/anime-face-detector) | 애니메이션 얼굴과 랜드마크 후보 검출에 사용하는 의존성. |
+| [psd-tools](https://github.com/psd-tools/psd-tools) | PSD 파일 처리에 사용하는 의존성. |
+| [Live2D Cubism 공식 문서](https://docs.live2d.com/en/cubism-editor-manual/) | PSD 가져오기, ArtMesh, 클리핑, 표준 파라미터 참고 자료. |
+| [MediaPipe Face Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker/python) | 얼굴 랜드마크 검출 관련 참고 자료. |
+| [VTube Studio](https://github.com/DenchiSoft/VTubeStudio) | Cubism에서 내보낸 최종 모델을 확인하는 대상 애플리케이션. |
+| [still2rig-psd / shinshin86](https://github.com/shinshin86/still2rig-psd) | 이미지에서 PSD를 만드는 사용 흐름과 제품 구성을 비교한 관련 프로젝트. 현재 통합된 의존성은 아닙니다. |
+
+각 프로젝트의 코드와 에셋에는 해당 프로젝트의 라이선스와 이용 조건이 적용됩니다.
