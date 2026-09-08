@@ -127,18 +127,14 @@ EasyVtuber is a collection of automation tools for Live2D preparation and review
 
 Final model quality depends on ArtMesh construction, Deformer setup, parameter keyforms, physics settings, and testing in VTube Studio.
 
-## References and Acknowledgements
+## Projects and Acknowledgements
 
-EasyVtuber uses or references the following projects and resources. Thank you to their creators and contributors.
+EasyVtuber uses the following external runtime and libraries in its code. Thank you to their creators and contributors.
 
 | Project | Role in EasyVtuber |
 | --- | --- |
 | [Anime2.5DRig / 852wa](https://github.com/852wa/Anime2.5DRig) | External runtime for browser-based 2.5D previews and the target PSD layer format. |
 | [anime-face-detector / hysts](https://github.com/hysts/anime-face-detector) | Dependency used to detect anime faces and landmark candidates. |
 | [psd-tools](https://github.com/psd-tools/psd-tools) | Dependency for working with PSD files. |
-| [Live2D Cubism documentation](https://docs.live2d.com/en/cubism-editor-manual/) | Reference for PSD import, ArtMeshes, clipping, and standard parameters. |
-| [MediaPipe Face Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker/python) | Reference for face landmark detection. |
-| [VTube Studio](https://github.com/DenchiSoft/VTubeStudio) | Target application for checking finished models exported from Cubism. |
-| [still2rig-psd / shinshin86](https://github.com/shinshin86/still2rig-psd) | Related project reviewed when considering the image-to-PSD workflow and user experience; not an integrated dependency. |
 
 Each project's code and assets remain subject to its own license and terms.

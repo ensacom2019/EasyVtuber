@@ -127,18 +127,14 @@ outputs/generated/chisa/
 
 최종 모델 품질은 Cubism에서의 ArtMesh 구성, Deformer 설정, 파라미터 키폼, 물리 설정, VTube Studio 테스트를 거쳐 확정됩니다.
 
-## 참고 프로젝트 및 크레딧
+## 사용 프로젝트 및 크레딧
 
-EasyVtuber에서 사용하거나 참고한 프로젝트와 자료입니다. 제작자와 기여자 여러분께 감사드립니다.
+EasyVtuber에 연결된 외부 런타임과 코드에서 사용하는 라이브러리입니다. 제작자와 기여자 여러분께 감사드립니다.
 
-| 프로젝트 | 사용 및 참고 용도 |
+| 프로젝트 | 사용 용도 |
 | --- | --- |
 | [Anime2.5DRig / 852wa](https://github.com/852wa/Anime2.5DRig) | 브라우저 2.5D 프리뷰에 사용하는 외부 런타임과 호환 PSD 레이어 형식. |
 | [anime-face-detector / hysts](https://github.com/hysts/anime-face-detector) | 애니메이션 얼굴과 랜드마크 후보 검출에 사용하는 의존성. |
 | [psd-tools](https://github.com/psd-tools/psd-tools) | PSD 파일 처리에 사용하는 의존성. |
-| [Live2D Cubism 공식 문서](https://docs.live2d.com/en/cubism-editor-manual/) | PSD 가져오기, ArtMesh, 클리핑, 표준 파라미터 참고 자료. |
-| [MediaPipe Face Landmarker](https://developers.google.com/edge/mediapipe/solutions/vision/face_landmarker/python) | 얼굴 랜드마크 검출 관련 참고 자료. |
-| [VTube Studio](https://github.com/DenchiSoft/VTubeStudio) | Cubism에서 내보낸 최종 모델을 확인하는 대상 애플리케이션. |
-| [still2rig-psd / shinshin86](https://github.com/shinshin86/still2rig-psd) | 이미지에서 PSD를 만드는 사용 흐름과 제품 구성을 비교한 관련 프로젝트. 현재 통합된 의존성은 아닙니다. |
 
 각 프로젝트의 코드와 에셋에는 해당 프로젝트의 라이선스와 이용 조건이 적용됩니다.
