@@ -1,0 +1,20 @@
+[
+  {
+    "id": "chisa", "name": "Chisa", "psd": "models/chisa.psd",
+    "canvas": [1024, 1536], "gaze": true,
+    "status": "보관 모델 · 검토용",
+    "note": "기존 source-position-preserved v2 PSD. 얼굴 위치를 변경하지 않았습니다. 색상 마스크로 분리한 눈 파츠를 사용합니다."
+  },
+  {
+    "id": "fox_mage", "name": "Fox Mage", "psd": "models/fox_mage.psd",
+    "canvas": [887, 1774], "gaze": true,
+    "status": "활성 프리뷰 · 검토용",
+    "note": "기존 Anime2.5DRig v3 PSD. 좌우 눈 중 한쪽은 반전된 파츠를 사용합니다. Cubism 완성 모델이 아닙니다."
+  },
+  {
+    "id": "varsity_bob", "name": "Varsity Bob", "psd": "models/varsity_bob.psd",
+    "canvas": [864, 1821], "gaze": false,
+    "status": "보관 모델 v2.66 · 검토용",
+    "note": "기존 파츠의 좌표 유지. 눈 통합 파츠로 원래 외형을 보존하므로 시선·동공 크기 조절은 지원하지 않습니다. 감은 눈은 범용 차분이며 입은 A/닫힘 두 상태입니다."
+  }
+]

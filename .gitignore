@@ -19,6 +19,9 @@
 *.gif
 !/assets/easyvtuber-demo.gif
 *.psd
+!/test/models/chisa.psd
+!/test/models/fox_mage.psd
+!/test/models/varsity_bob.psd
 *.psb
 *.zip
 *.mp4

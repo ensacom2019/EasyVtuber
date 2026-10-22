@@ -8,6 +8,21 @@ EasyVtuber는 캐릭터 이미지를 Live2D 제작에 필요한 작업 단위로
 
 ## 미리보기
 
+### 캐릭터 선택 테스트
+
+**Chisa, Fox Mage, Varsity Bob**의 PSD와 선택형 테스트 화면을 포함합니다.
+저장소를 내려받은 뒤 루트에서 실행하세요. 별도 프런트엔드 설치는 필요 없습니다.
+
+```powershell
+python -m http.server 8025 --bind 127.0.0.1
+```
+
+[로컬 테스트 화면 열기](http://127.0.0.1:8025/test/) → 상단 캐릭터 선택 → 눈 감기 / 입 열기 / 고개 돌리기.
+
+PSD: [Chisa](test/models/chisa.psd) · [Fox Mage](test/models/fox_mage.psd) · [Varsity Bob](test/models/varsity_bob.psd)
+
+세 모델 모두 검토용 브라우저 리그입니다. Chisa·Varsity Bob은 보관 모델이며, Varsity Bob의 시선 이동은 지원하지 않습니다. 자세한 제한과 실행법은 [테스트 가이드](test/README.md)를 참고하세요.
+
 ### 작동 예시
 
 ![EasyVtuber 작동 예시](assets/easyvtuber-demo.gif)
@@ -45,7 +60,7 @@ EasyVtuber는 캐릭터 이미지를 Live2D 제작에 필요한 작업 단위로
 - 검토용 프리뷰 이미지
 - VTube Studio 패키징 보조 문서
 
-원본 이미지, 생성 이미지, PSD, ZIP, 브라우저 출력물은 용량과 권리 문제 때문에 기본적으로 Git에 포함하지 않습니다.
+원본 이미지, 생성 이미지, PSD, ZIP, 브라우저 출력물은 용량과 권리 문제 때문에 기본적으로 Git에 포함하지 않습니다. 예외로 위 세 캐릭터의 테스트용 PSD만 명시적으로 포함합니다.
 
 ## 설치
 

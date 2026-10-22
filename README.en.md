@@ -8,6 +8,20 @@ It creates part images, layered PSDs, layer manifests, rigging references, and r
 
 ## Preview
 
+### Character selector and PSDs
+
+The repository includes **Chisa, Fox Mage, and Varsity Bob** test PSDs and a browser rig tester. From the repository root, run:
+
+```powershell
+python -m http.server 8025 --bind 127.0.0.1
+```
+
+Open the [local test page](http://127.0.0.1:8025/test/), select a character, then test blinking, mouth opening, and head rotation. No npm build is needed.
+
+PSDs: [Chisa](test/models/chisa.psd) · [Fox Mage](test/models/fox_mage.psd) · [Varsity Bob](test/models/varsity_bob.psd).
+
+These are review samples, not finished Cubism rigs. Chisa and Varsity Bob are archived candidates; Varsity Bob uses combined eyes and does not support gaze movement. See the [test guide](test/README.md) for provenance and limitations. These three PSDs are explicit exceptions to the default exclusion of private/generated artwork.
+
 ### Animated Demo
 
 ![EasyVtuber animated demo](assets/easyvtuber-demo.gif)
