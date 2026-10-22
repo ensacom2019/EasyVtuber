@@ -1,0 +1,4 @@
+interface:
+  display_name: "EasyVtuber 제작"
+  short_description: "원본 기준 파츠 제작부터 PSD 패키징과 브라우저 리그 검수까지"
+  default_prompt: "$easyvtuber-production으로 이 캐릭터의 제작 상태를 확인하고 요청한 파츠 제작 또는 PSD 테스트 화면 연결을 진행해줘."

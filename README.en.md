@@ -63,6 +63,21 @@ Source artwork, generated images, PSDs, ZIP archives, and generated browser prev
 
 ## Installation
 
+### Repository production skill
+
+[easyvtuber-production](.agents/skills/easyvtuber-production/SKILL.md) documents source-guided part production/review, PSD packaging, and gallery integration. Open this repository in Codex and invoke `$easyvtuber-production`; if your environment does not discover repository skills, reference its `SKILL.md` directly.
+
+The skill includes an aligned PNG-to-PSD packager and behavioral tests. It requires Python 3.11+, Pillow, and psd-tools. Original references and intermediate generation assets remain separate inputs; a fresh clone does not reproduce all historical image generation.
+
+```powershell
+python .agents/skills/easyvtuber-production/scripts/package_psd.py path/to/package.json path/to/new-model.psd
+python .agents/skills/easyvtuber-production/scripts/test_package_psd.py
+```
+
+See the [package contract](.agents/skills/easyvtuber-production/references/psd-package.md) before preparing a manifest.
+
+### Python production tools
+
 Python 3.11 or later is recommended.
 
 ```powershell

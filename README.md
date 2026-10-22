@@ -64,6 +64,21 @@ PSD: [오사게 소녀](test/models/osage_sickly_girl.psd) · [SD 소녀](test/m
 
 ## 설치
 
+### 저장소 내 제작 스킬
+
+[easyvtuber-production](.agents/skills/easyvtuber-production/SKILL.md)에 원본 기준 파츠 제작·검수, PSD 패키징, 테스트 화면 등록 방식을 포함했습니다. Codex에서 이 저장소를 열고 `$easyvtuber-production`으로 요청할 수 있습니다. 자동 발견이 안 되는 환경에서는 해당 `SKILL.md`를 직접 지정하세요.
+
+스킬 안에는 위치를 바꾸지 않는 PNG→PSD 패키저와 회귀 테스트가 포함됩니다. 원본 이미지·생성 중간 결과는 별도 입력이며, 스킬만으로 과거 캐릭터 생성 전체를 재현하는 것은 아닙니다.
+
+```powershell
+python .agents/skills/easyvtuber-production/scripts/package_psd.py path/to/package.json path/to/new-model.psd
+python .agents/skills/easyvtuber-production/scripts/test_package_psd.py
+```
+
+패키저는 Python 3.11 이상, Pillow와 psd-tools가 필요합니다. 입력 계약은 [PSD 패키지 문서](.agents/skills/easyvtuber-production/references/psd-package.md)를 참고하세요.
+
+### Python 제작 도구
+
 Python 3.11 이상을 권장합니다.
 
 ```powershell
