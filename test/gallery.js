@@ -17,7 +17,7 @@
   }
   function show(model, buffer, id) {
     if (id !== requestId) return;
-    const rig = window.characterRuntime.load(buffer);
+    const rig = window.characterRuntime.load(buffer, model);
     window.characterRuntime.reset();
     current = model;
     document.body.dataset.character = model.id;

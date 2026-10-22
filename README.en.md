@@ -10,7 +10,7 @@ It creates part images, layered PSDs, layer manifests, rigging references, and r
 
 ### Character selector and PSDs
 
-The repository includes **Chisa, Fox Mage, and Varsity Bob** test PSDs and a browser rig tester. From the repository root, run:
+The repository includes **Osage Sickly Girl, SD Girl (Teal Coral), Fox Mage, and Varsity Bob** test PSDs and a browser rig tester. From the repository root, run:
 
 ```powershell
 python -m http.server 8025 --bind 127.0.0.1
@@ -18,9 +18,9 @@ python -m http.server 8025 --bind 127.0.0.1
 
 Open the [local test page](http://127.0.0.1:8025/test/), select a character, then test blinking, mouth opening, and head rotation. No npm build is needed.
 
-PSDs: [Chisa](test/models/chisa.psd) · [Fox Mage](test/models/fox_mage.psd) · [Varsity Bob](test/models/varsity_bob.psd).
+PSDs: [Osage Sickly Girl](test/models/osage_sickly_girl.psd) · [SD Girl](test/models/teal_coral_chibi.psd) · [Fox Mage](test/models/fox_mage.psd) · [Varsity Bob](test/models/varsity_bob.psd).
 
-These are review samples, not finished Cubism rigs. Chisa and Varsity Bob are archived candidates; Varsity Bob uses combined eyes and does not support gaze movement. See the [test guide](test/README.md) for provenance and limitations. These three PSDs are explicit exceptions to the default exclusion of private/generated artwork.
+These are review samples, not finished Cubism rigs. Varsity Bob is an archived candidate with combined eyes and does not support gaze movement. Chisa is excluded from the current test distribution. See the [test guide](test/README.md) for provenance and limitations. These four PSDs are explicit exceptions to the default exclusion of private/generated artwork.
 
 ### Animated Demo
 

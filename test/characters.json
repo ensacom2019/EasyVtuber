@@ -1,9 +1,17 @@
 [
   {
-    "id": "chisa", "name": "Chisa", "psd": "models/chisa.psd",
-    "canvas": [1024, 1536], "gaze": true,
-    "status": "보관 모델 · 검토용",
-    "note": "기존 source-position-preserved v2 PSD. 얼굴 위치를 변경하지 않았습니다. 색상 마스크로 분리한 눈 파츠를 사용합니다."
+    "id": "osage_sickly_girl", "name": "오사게 소녀", "psd": "models/osage_sickly_girl.psd",
+    "canvas": [916, 1717], "gaze": true, "noseBaked": true,
+    "status": "활성 프리뷰 · 검토용",
+    "note": "기존 face v6 / body-up-4px v4 PSD. 코 음영은 얼굴에 포함되며, 땋은 머리와 고정 후두부를 분리한 기존 파츠 위치를 유지합니다."
+  },
+  {
+    "id": "teal_coral_chibi", "name": "SD 소녀 · Teal Coral", "psd": "models/teal_coral_chibi.psd",
+    "canvas": [1016, 1548], "gaze": true, "noseBaked": true,
+    "defaults": {"bust": 0, "physAmp": 0.55, "soft": 0.75, "fhAmp": 0.35},
+    "ahoge": {"root": [489, 129], "tipY": 51},
+    "status": "활성 프리뷰 v10 · 검토용",
+    "note": "기존 v10 PSD와 독립 삐침머리 리그 설정을 유지합니다. 동공·하이라이트는 홍채와 함께 움직이며 입은 열림/닫힘 두 상태입니다."
   },
   {
     "id": "fox_mage", "name": "Fox Mage", "psd": "models/fox_mage.psd",

@@ -35,15 +35,15 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
 const resolve = (id, body=id, ok=true) => pending.get(`models/${id}.psd`)({ok,status:404,arrayBuffer:async()=>body});
 async function choose(id) {element('characterSelect').value=id;const task=element('characterSelect').events.change();await settle();return {task};}
 (async()=>{
-  await settle(); resolve('chisa'); await settle();
-  assert.equal(body.dataset.character,'chisa');
+  await settle(); resolve('osage_sickly_girl'); await settle();
+  assert.equal(body.dataset.character,'osage_sickly_girl');
   const fox=await choose('fox_mage'); const varsity=await choose('varsity_bob');
   resolve('varsity_bob'); await varsity.task;
   resolve('fox_mage'); await fox.task;
   assert.equal(body.dataset.character,'varsity_bob','late request must not overwrite current model');
   assert.equal(element('pEyeX').disabled,true);
   assert.equal(element('downloadPsd').href,'models/varsity_bob.psd');
-  const failed=await choose('chisa');resolve('chisa','',false);await failed.task;
+  const failed=await choose('osage_sickly_girl');resolve('osage_sickly_girl','',false);await failed.task;
   assert.equal(body.dataset.character,'varsity_bob');
   assert.equal(element('characterSelect').value,'varsity_bob');
   assert.equal(element('characterStatus').dataset.state,'error');
@@ -55,6 +55,9 @@ async function choose(id) {element('characterSelect').value=id;const task=elemen
   await element('fileInput').events.change({target:{files:[{name:'local.psd',size:100,arrayBuffer:async()=>'local'}]}});
   assert.equal(body.dataset.character,'');
   assert.equal(element('downloadPsd').hidden,true);
-  assert.deepEqual(loads,['chisa','varsity_bob','fox_mage','local']);
+  const sd=await choose('teal_coral_chibi');resolve('teal_coral_chibi');await sd.task;
+  assert.equal(body.dataset.character,'teal_coral_chibi');
+  assert.equal(element('downloadPsd').href,'models/teal_coral_chibi.psd');
+  assert.deepEqual(loads,['osage_sickly_girl','varsity_bob','fox_mage','local','teal_coral_chibi']);
   console.log('PASS latest-request-wins, HTTP/parse failure preservation, retry, gaze capability, local PSD and download identity');
 })().catch(error=>{console.error(error);process.exitCode=1;});

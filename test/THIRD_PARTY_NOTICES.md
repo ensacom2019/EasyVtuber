@@ -1,6 +1,6 @@
 # Third-party notices
 
-The bundled runtime derives from Anime2.5DRig (MIT); see LICENSE.Anime2.5DRig. index.html has local gallery, layout, loading, and test-control adaptations. rigger.js and genericparts.js are copied from the project's existing preview runtime.
+The bundled runtime derives from Anime2.5DRig (MIT); see LICENSE.Anime2.5DRig. index.html has local gallery, layout, loading, and test-control adaptations. rigger.js and genericparts.js derive from the project's existing preview runtime. The ahoge slot and ahoge-motion.js preserve the local Teal Coral v10 crown-lock adaptation.
 
 lib/ag-psd.min.js is bundled from ag-psd, with base64-js, buffer, ieee754, pako, and the Apache-2.0 JPEG decoder (Copyright 2011 notmasteryet). Existing embedded copyright and zlib notices have been retained unchanged. These software licenses do not license the character PSD artwork.
 

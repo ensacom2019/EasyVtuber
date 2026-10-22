@@ -230,6 +230,7 @@ a.btn{text-decoration:none}
   <div id="readmeBody"></div>
 </div></div>
 <script src="lib/ag-psd.min.js"></script>
+<script src="lib/ahoge-motion.js"></script>
 <script src="lib/rigger.js"></script>
 <script src="lib/genericparts.js"></script>
 <script>
@@ -280,7 +281,7 @@ function applyRig(rig){
          rx:(A.face.x1-A.face.x0)*0.60, ry:(A.face.y1-A.face.y0)*0.45};
   for(const Lr of rig.layers){
     const L=Object.assign({},Lr);
-    const cell=(L.phys?30:42)*Math.max(0.6,CW/768);
+    const cell=(L.bn==='ahoge'?6:(L.phys?30:42))*Math.max(0.6,CW/768);
     const nx=Math.max(2,Math.round(L.w/cell)), ny=Math.max(2,Math.round(L.h/cell));
     const nv=(nx+1)*(ny+1);
     const base=new Float32Array(nv*2), uv=new Float32Array(nv*2);
@@ -337,7 +338,8 @@ function applyRig(rig){
 
 // ---------- PSD loading ----------
 const dropEl=document.getElementById('drop'), dropStatus=document.getElementById('dropStatus');
-function loadPsdBuffer(buf){
+let modelConfig={};
+function loadPsdBuffer(buf,model={}){
   try{
     if(!window.agPsd) throw new Error('lib/ag-psd.min.js를 읽지 못했습니다. ZIP을 압축 해제하고 index.html과 같은 위치에 lib 폴더를 배치하세요');
     if(!window.Rigger) throw new Error('lib/rigger.js를 읽지 못했습니다. lib 폴더 위치를 확인하세요');
@@ -346,6 +348,8 @@ function loadPsdBuffer(buf){
     const pre=window.Rigger.cleanPsdLayers(psd);   // 전처리: 모든 레이어 노이즈 제거 + 트림
     const rig=window.Rigger.buildRig(psd, genericOpts());
     applyRig(rig);
+    modelConfig=model;
+    Object.assign(DEFAULTS,BASE_DEFAULTS,model.defaults||{});
     lastPsd=psd; lastPre=pre;
     if(pre.noisy>0) document.getElementById('rigInfo').innerHTML +=
       '<br>전처리: 낮은 알파 노이즈를 '+pre.noisy+'/'+pre.layers+'개 레이어에서 제거했습니다. 경량 PSD로 저장할 수 있습니다.';
@@ -398,6 +402,7 @@ const P = { angleX:0, angleY:0, angleZ:0, eyeOpenL:1, eyeOpenR:1, eyeX:0, eyeY:0
             armY:0, armPos:0, bust:2.5, bustY:1, irisScale:1, mouthEase:0.45, eyeEase:0.3,
             fhAmp:2, fhSoft:0.4, eyeCY:0, eyeCAng:0, mouthCAng:0, eyeScaleL:1, eyeScaleR:1, mouthScale:1 };
 const DEFAULTS = Object.assign({}, P);
+const BASE_DEFAULTS = Object.assign({}, P);
 let lastPsd=null, lastPre=null;
 const T = Object.assign({}, P);
 const cur = Object.assign({}, P);
@@ -426,6 +431,7 @@ function resetTestPose(){
   for(const key of Object.keys(DEFAULTS)) setSlider(key,DEFAULTS[key]);
   Object.assign(cur,DEFAULTS); Object.assign(P,DEFAULTS);
   bounce.x=0; bounce.v=0; bounce.dy=0;
+  for(const layer of layers) delete layer.ahogeMotion;
   activePreset=null; clearPresetHighlight();
 }
 document.querySelectorAll('[data-test]').forEach(button=>button.addEventListener('click',()=>{
@@ -867,6 +873,24 @@ function deform(L, e){
 }
 
 // ---------- main loop ----------
+const baseDeform=deform;
+deform=function(L,e){
+  baseDeform(L,e);
+  const contract=modelConfig.ahoge;
+  if(L.bn!=='ahoge'||!contract) return;
+  const now=performance.now()/1000;
+  if(!L.ahogeMotion) L.ahogeMotion={angle:0,velocity:0,last:now};
+  const state=L.ahogeMotion,dt=now-state.last;state.last=now;
+  if(!auto.phys){state.angle=0;state.velocity=0;return;}
+  const idle=auto.idle?0.028*Math.sin(now*2.2)+0.009*Math.sin(now*3.7):0;
+  const target=Math.max(-0.08,Math.min(0.08,idle+e.angleX*0.035+e.angleZ*0.045));
+  const angle=window.AhogeMotion.step(state,target,dt);
+  const rotation=e.angleZ*0.07+e.body*0.028,c=Math.cos(rotation),s=Math.sin(rotation);
+  for(let k=0;k<L.base.length;k+=2){
+    const d=window.AhogeMotion.offset(L.base[k],L.base[k+1],...contract.root,contract.tipY,angle);
+    L.cur[k]+=d[0]*c-d[1]*s;L.cur[k+1]+=d[0]*s+d[1]*c;
+  }
+};
 let last=(typeof performance!=='undefined'?performance.now():0), fpsN=0, fpsT=last;
 function fit(){
   const st=document.getElementById('stage'), s=Math.min(st.clientWidth/CW, st.clientHeight/CH);

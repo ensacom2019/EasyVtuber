@@ -19,7 +19,8 @@
 *.gif
 !/assets/easyvtuber-demo.gif
 *.psd
-!/test/models/chisa.psd
+!/test/models/osage_sickly_girl.psd
+!/test/models/teal_coral_chibi.psd
 !/test/models/fox_mage.psd
 !/test/models/varsity_bob.psd
 *.psb

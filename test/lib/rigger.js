@@ -26,6 +26,7 @@
     // Rigid rear-skull support for tightly tied hairstyles. Only the tail or
     // ponytail layers should use the regular back-hair physics slot.
     'back hair fixed': { depth: 0.55, group: 'head' },
+    'ahoge': { depth: 1.28, group: 'head' },
     'bottomwear':  { depth: 0.88, group: 'body' },
     'neck':        { depth: 0.95, group: 'body' },
     'topwear':     { depth: 0.90, group: 'body' },
